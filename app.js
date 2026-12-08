@@ -46,8 +46,6 @@ function fila(r){return {id:+r.id,sec:r.seccion,t:r.titulo,cat:r.categoria,sub:r
 // ---- mis anuncios, guardados en este navegador ----
 function mios(){try{return JSON.parse(localStorage.getItem("ph_mios")||"[]")}catch(e){return[]}}
 function anotarMio(o){var m=mios();m.unshift(o);localStorage.setItem("ph_mios",JSON.stringify(m.slice(0,60)))}
-function actualizarMio(id,cambios){var m=mios();m.forEach(function(x){if(x.id===id)Object.keys(cambios).forEach(function(k){x[k]=cambios[k]})});
-localStorage.setItem("ph_mios",JSON.stringify(m))}
 
 function opts(s,arr,first){s.textContent="";if(first)s.add(new Option(first,""));arr.forEach(function(x){s.add(new Option(x,x))})}
 function cats(){return Object.keys(CAT)}
@@ -214,7 +212,16 @@ rn.onclick=function(){rn.disabled=true;rn.textContent="Renovando...";
   if(j&&j.ok){rn.textContent="Renovado · quedan "+j.restantes+" hoy";render(a.sec)}
   else{rn.textContent=(j&&j.error)||"No se pudo renovar"}})
  .catch(function(){rn.textContent="Sin conexión";rn.disabled=false})};
-var row=el("div");row.style.cssText="display:flex;gap:8px;flex-wrap:wrap";row.append(rn);
+var bo=el("button","Eliminar");bo.className="btn btn-o";
+bo.onclick=function(){if(!confirm("¿Eliminar este anuncio? No se puede deshacer."))return;
+ bo.disabled=true;bo.textContent="Eliminando...";
+ var fd=new FormData();fd.append("id",a.id);fd.append("token",a.token);
+ enviar("eliminar",fd).then(function(j){
+  if(j&&j.ok){localStorage.setItem("ph_mios",JSON.stringify(mios().filter(function(x){return x.id!==a.id})));
+   render(a.sec);drawMine()}
+  else{bo.textContent=(j&&j.error)||"No se pudo eliminar"}})
+ .catch(function(){bo.textContent="Sin conexión";bo.disabled=false})};
+var row=el("div");row.style.cssText="display:flex;gap:8px;flex-wrap:wrap";row.append(rn,bo);
 d.append(el("strong",a.t),el("small",a.cat+" · "+a.prov+" · "+est),row);m.append(d)})}
 
 $("login").onsubmit=function(e){e.preventDefault();
