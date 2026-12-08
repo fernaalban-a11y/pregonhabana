@@ -34,3 +34,14 @@
 .ladder.dark div{background:var(--bg2);color:var(--ink)}
 .ladder.dark b{color:var(--wine)}
 #fc{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;max-width:470px;margin-top:14px}
+
+/* cobros */
+.pagocaja{margin-top:10px;max-width:320px}
+.pagomsg{font-size:.9rem;color:#6c7f7c;margin:6px 0}
+.pagook{background:#e4f3e8;border:1px solid #b6ddc2;border-radius:10px;padding:10px 12px;margin:8px 0 0;font-size:.95rem;color:#1d4a30}
+.mine.promo{border-style:dashed}
+.mine.promo p{margin:6px 0 10px;color:#5b6f6c;font-size:.95rem}
+/* ofertas de contenedor de terceros */
+#offers h3.sub{grid-column:1/-1;margin:30px 0 2px;font-family:var(--f1);font-size:1.3rem;color:var(--ink)}
+.offer .nota{margin:10px 0 0;font-size:.84rem;line-height:1.45;color:#6c7f7c}
+.offer .pill:not(.hot){background:#e7efe9;color:#2b4a46}

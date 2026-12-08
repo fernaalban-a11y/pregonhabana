@@ -1,6 +1,5 @@
 (function(){
 var $=function(i){return document.getElementById(i)},el=function(n){return document.createElement(n)};
-var OF=[{"ref":"001","n":"Lomo de cerdo congelado","hs":"0203.29.00","um":"libras","q":"56,000","pu":"1.63","upl":"USD / libra","merc":"91,280.00","tot":"100,405.00","inc":"CFR","box":"40 pies refrigerado","port":"Houston, TX","nav":"Seaboard","kind":"cold","extra":[["THC/D","125.00"],["Flete","9,000.00"]]},{"ref":"002","n":"Cuarto de pollo congelado","hs":"0207.14.00","um":"cajas de 15 kg","q":"1,693","pu":"23.70","upl":"USD / caja de 15 kg","merc":"40,124.10","tot":"47,649.10","inc":"CFR","box":"40 pies refrigerado","port":"New Orleans, LA","nav":"Seaboard","kind":"cold","extra":[["THC/D","125.00"],["Flete","7,400.00"]]},{"ref":"003","n":"Cilindro de gas licuado de 20 lbs","hs":"2711.12.00","um":"unidades","q":"1,260","pu":"58.57","upl":"USD / cilindro","merc":"73,798.20","tot":"79,528.20","inc":"CIF","box":"40 pies","port":"Everglades, FL","nav":"Por confirmar","kind":"imo","extra":[["Seguro","780.00"],["ISPS/D","50.00"],["THC/D","100.00"],["Recargo IMO","100.00"],["Flete","4,700.00"]]},{"ref":"004","n":"Gasolina UN 1203","hs":"2710.12.10","um":"galones","q":"6,200","pu":"4.86","upl":"USD / galón","merc":"30,132.00","tot":"35,632.00","inc":"CIF","box":"20 pies","port":"Everglades, FL","nav":"Por confirmar","kind":"imo","extra":[["Seguro","75.00"],["ISPS/D","100.00"],["THC/D","120.00"],["Recargo IMO","250.00"],["Flete","4,955.00"]]},{"ref":"005","n":"Recorte (trimming) de cerdo 42 %","hs":"0203.29.00","um":"libras","q":"50,000","pu":"1.27","upl":"USD / libra","merc":"63,500.00","tot":"70,975.00","inc":"CFR","box":"40 pies refrigerado","port":"Wilmington, NC","nav":"Crowley","kind":"cold","extra":[["THC/D","125.00"],["Flete","7,350.00"]]},{"ref":"006","n":"Salchicha de cerdo y pollo","hs":"1601.00.13","um":"cajas de 32 paquetes","q":"1,638","pu":"35.33","upl":"USD / caja de 32 paquetes","merc":"57,870.54","tot":"64,520.54","inc":"CFR","box":"40 pies refrigerado","port":"Everglades, FL","nav":"Crowley","kind":"cold","extra":[["THC/D","250.00"],["Flete","6,400.00"]]},{"ref":"007","n":"Huevo mediano","hs":"0407.21.00","um":"cajas de 12 cartones","q":"903","pu":"35.56","upl":"USD / caja de 360 huevos","merc":"32,110.68","tot":"38,610.68","inc":"CFR","box":"40 pies refrigerado","port":"Everglades, FL","nav":"Crowley","kind":"cold","extra":[["THC/D","100.00"],["Flete","6,400.00"]]}];
 function panels(cols,rows){var s='<g transform="skewX(-8) translate(18 0)">',x,y;
 for(x=0;x<cols;x++)for(y=0;y<rows;y++)s+='<rect x="'+(x*24)+'" y="'+(y*20)+'" width="22" height="18" rx="1" fill="#1d3f6e" stroke="#8fb4e0"/>';
 return s+'</g>'}
@@ -33,31 +32,89 @@ return '<div class="clip"><span class="lbl">Clip · '+tag+'</span><span class="d
 '<path d="M0 168h320v32H0z" fill="#0a2534"/><path d="M0 168h320v4H0z" fill="#17384a"/>'+
 '<text x="160" y="190" text-anchor="middle" font-family="Outfit,sans-serif" font-size="11.5" letter-spacing="2.4" fill="#9fc3d2">PUERTO DE MARIEL · CUBA</text>'+
 '</svg></div>'}
-OF.forEach(function(o,i){
+var esc=function(t){var d=document.createElement("div");d.textContent=t==null?"":String(t);return d.innerHTML};
+
+function tarjetaPropia(o,i){
 var a=el("article");a.className="offer";
-var ex="";o.extra.forEach(function(p){ex+='<dt>'+p[0]+'</dt><dd>'+p[1]+' USD</dd>'});
-a.innerHTML=clip(o,i)+'<div class="pad"><span class="pill hot">Oferta '+o.ref+' · contenedor completo</span>'+
-'<h3>'+o.n+'</h3><div class="unit">'+o.pu+' <small>'+o.upl+'</small></div>'+
-'<dl class="specs"><dt>Cantidad</dt><dd>'+o.q+' '+o.um+'</dd><dt>Mercancía</dt><dd>'+o.merc+' USD</dd>'+ex+
-'<dt>Contenedor</dt><dd>'+o.box+'</dd><dt>Embarque</dt><dd>'+o.port+'</dd><dt>Naviera</dt><dd>'+o.nav+'</dd><dt>Partida</dt><dd>'+o.hs+'</dd></dl>'+
-'<div class="total"><span>Total '+o.inc+' Mariel</span><b>'+o.tot+' USD</b></div>'+
-'<div class="row"><a class="btn btn-p" href="mailto:info@pregonhabana.com?subject='+encodeURIComponent("Oferta YUP-OF-2026-"+o.ref+" - "+o.n)+'">Pedir proforma</a>'+
-'<a class="btn btn-o" target="_blank" rel="noopener" href="https://wa.me/34746095274?text='+encodeURIComponent("Hola, me interesa la oferta YUP-OF-2026-"+o.ref)+'">WhatsApp</a></div></div>';
-$("offers").append(a)});
+var det=o.detalles||{},ex="";
+(det.extra||[]).forEach(function(p){ex+='<dt>'+esc(p[0])+'</dt><dd>'+esc(p[1])+' USD</dd>'});
+var asunto=encodeURIComponent("Oferta YUP-OF-2026-"+(o.ref||o.id)+" - "+(o.producto||""));
+a.innerHTML=clip({kind:o.tipo,ref:o.ref,n:o.producto},i)+
+'<div class="pad"><span class="pill hot">Oferta '+esc(o.ref||o.id)+' · contenedor completo</span>'+
+'<h3>'+esc(o.producto)+'</h3>'+
+'<div class="unit">'+esc(o.precio_unidad)+' <small>'+esc(det.upl||"")+'</small></div>'+
+'<dl class="specs"><dt>Cantidad</dt><dd>'+esc(o.cantidad)+'</dd>'+
+(det.mercancia?'<dt>Mercancía</dt><dd>'+esc(det.mercancia)+' USD</dd>':'')+ex+
+'<dt>Contenedor</dt><dd>'+esc(o.contenedor)+'</dd><dt>Embarque</dt><dd>'+esc(o.puertos)+'</dd>'+
+(o.naviera?'<dt>Naviera</dt><dd>'+esc(o.naviera)+'</dd>':'')+
+(o.partida?'<dt>Partida</dt><dd>'+esc(o.partida)+'</dd>':'')+'</dl>'+
+'<div class="total"><span>Total '+esc(o.incoterm||"CFR")+' Mariel</span><b>'+esc(o.total)+' USD</b></div>'+
+'<div class="row"><a class="btn btn-p" href="mailto:'+esc(CONTACTO.mail)+'?subject='+asunto+'">Pedir proforma</a>'+
+'<a class="btn btn-o" target="_blank" rel="noopener" href="https://wa.me/'+CONTACTO.waLink+'?text='+
+encodeURIComponent("Hola, me interesa la oferta YUP-OF-2026-"+(o.ref||o.id))+'">WhatsApp</a></div></div>';
+return a}
+
+function tarjetaTercero(o){
+var a=el("article");a.className="offer rv";
+var c=String(o.contacto||""),asunto=encodeURIComponent("Oferta por contenedor: "+(o.producto||""));
+var enlace=c.indexOf("@")>0
+ ?'<a class="btn btn-p" href="mailto:'+esc(c)+'?subject='+asunto+'">Escribir al proveedor</a>'
+ :'<a class="btn btn-p" target="_blank" rel="noopener" href="https://wa.me/'+c.replace(/[^0-9]/g,"")+'">WhatsApp del proveedor</a>';
+a.innerHTML='<div class="pad"><span class="pill">Oferta de un tercero</span>'+
+'<h3>'+esc(o.producto)+'</h3>'+
+(o.precio_unidad?'<div class="unit">'+esc(o.precio_unidad)+'</div>':'')+
+'<dl class="specs">'+
+(o.cantidad?'<dt>Cantidad</dt><dd>'+esc(o.cantidad)+'</dd>':'')+
+(o.contenedor?'<dt>Contenedor</dt><dd>'+esc(o.contenedor)+'</dd>':'')+
+(o.puertos?'<dt>Embarque</dt><dd>'+esc(o.puertos)+'</dd>':'')+'</dl>'+
+(o.total?'<div class="total"><span>Total indicado por el vendedor</span><b>'+esc(o.total)+' USD</b></div>':'')+
+'<div class="row">'+enlace+'</div>'+
+'<p class="nota">Pregón Habana no interviene en esta operación. Confirma los datos antes de pagar nada.</p></div>';
+return a}
+
+function cargarOfertas(){
+var destino=$("offers");if(!destino)return;
+fetch("api.php?a=contenedores",{headers:{Accept:"application/json"}})
+.then(function(r){return r.json()})
+.then(function(j){
+ var lista=(j&&j.ok&&j.ofertas)?j.ofertas:[];
+ destino.textContent="";
+ var propias=lista.filter(function(o){return +o.propio}),
+     otras=lista.filter(function(o){return !+o.propio});
+ propias.forEach(function(o,i){destino.append(tarjetaPropia(o,i))});
+ if(otras.length){
+  var h=el("h3");h.className="sub";h.textContent="Publicadas por otros vendedores";
+  destino.append(h);
+  otras.forEach(function(o){destino.append(tarjetaTercero(o))})}
+ var c=$("nof");
+ if(c)c.textContent=lista.length?(lista.length+" oferta"+(lista.length>1?"s":"")+" disponible"+(lista.length>1?"s":"")+" · contacto "+CONTACTO.wa)
+                               :"Todavía no hay ofertas publicadas · contacto "+CONTACTO.wa;
+ if(window.phReveal)window.phReveal()})
+.catch(function(){
+ var c=$("nof");if(c)c.textContent="No se pudieron cargar las ofertas. Recarga en un momento."})}
+cargarOfertas();
+
 var pv=$("pv");
 if(pv){pv.onclick=function(){var p=document.body.classList.toggle("pausa");
 pv.textContent=p?"▶ Reanudar los clips":"⏸ Pausar los clips";pv.setAttribute("aria-pressed",p)};
 if(matchMedia("(prefers-reduced-motion:reduce)").matches){document.body.classList.add("pausa");
 pv.textContent="▶ Reanudar los clips";pv.setAttribute("aria-pressed","true")}}
+
 var fc=$("fc");
-if(fc)fc.onsubmit=function(e){e.preventDefault();var f=e.target;
-var a=document.createElement("article");a.className="offer";
-a.innerHTML='<div class="pad"><span class="pill hot">Oferta de un tercero · pendiente de revisión</span>'+
-'<h3>'+f.t.value+'</h3><div class="unit">'+f.p.value+'</div>'+
-'<dl class="specs"><dt>Cantidad</dt><dd>'+f.q.value+'</dd><dt>Contenedor</dt><dd>'+f.box.value+'</dd>'+
-'<dt>Puertos</dt><dd>'+f.port.value+'</dd><dt>Contacto</dt><dd>'+f.w.value+'</dd></dl>'+
-'<div class="total"><span>Total puesto en puerto</span><b>'+f.tot.value+' USD</b></div></div>';
-$("offers").prepend(a);
-$("cmsg").textContent="Enviada. En el sitio real quedaría pendiente de revisión antes de publicarse.";
-f.reset();if(window.phReveal)window.phReveal()};
+if(fc)fc.onsubmit=function(e){e.preventDefault();
+var f=e.target,b=f.querySelector("button"),m=$("cmsg"),antes=b.textContent;
+if(!f.t.value.trim()||!f.w.value.trim()){m.textContent="Hace falta al menos el producto y un contacto.";return}
+var fd=new FormData();
+fd.append("producto",f.t.value);fd.append("cantidad",f.q.value);
+fd.append("precio_unidad",f.p.value);fd.append("total",f.tot.value);
+fd.append("puertos",f.port.value);fd.append("contenedor",f.box.value);
+fd.append("contacto",f.w.value);
+b.disabled=true;b.textContent="Enviando...";m.textContent="";
+fetch("api.php?a=publicar-contenedor",{method:"POST",body:fd})
+.then(function(r){return r.json()}).then(function(j){
+ b.disabled=false;b.textContent=antes;
+ if(j&&j.ok){m.textContent="Oferta recibida. La revisamos y se publica en cuanto la aprobemos.";f.reset()}
+ else m.textContent=(j&&j.error)||"No se pudo enviar la oferta."})
+.catch(function(){b.disabled=false;b.textContent=antes;
+ m.textContent="No hubo conexión con el servidor. Inténtalo otra vez."})};
 })();
