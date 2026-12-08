@@ -77,7 +77,8 @@ try {
 
   case 'anuncios': {
     $sec = in_array($_GET['sec'] ?? 'cla', ['cla','sol'], true) ? $_GET['sec'] : 'cla';
-    $sql = "SELECT id,seccion,titulo,categoria,subcategoria,provincia,municipio,estado,precio,descripcion,whatsapp,email,tienda,fotos,destacado,creado
+    $sql = "SELECT id,seccion,titulo,categoria,subcategoria,provincia,municipio,estado,precio,descripcion,whatsapp,email,tienda,fotos,creado,
+                   (destacado=1 AND (destacado_hasta IS NULL OR destacado_hasta > NOW())) AS destacado
             FROM anuncios WHERE seccion=? AND situacion='aprobado'";
     $par = [$sec];
     foreach ([['cat','categoria'],['sub','subcategoria'],['prov','provincia'],['mun','municipio'],['cond','estado']] as $f) {
@@ -85,7 +86,7 @@ try {
     }
     if (!empty($_GET['q'])) { $sql .= " AND (titulo LIKE ? OR descripcion LIKE ?)";
       $q = '%'.mb_substr((string)$_GET['q'], 0, 60).'%'; $par[] = $q; $par[] = $q; }
-    $sql .= " ORDER BY destacado DESC, actualizado DESC LIMIT 120";
+    $sql .= " ORDER BY destacado DESC, orden ASC, actualizado DESC LIMIT 120";
     $st = db()->prepare($sql); $st->execute($par);
     $r = $st->fetchAll();
     foreach ($r as &$x) { $x['fotos'] = $x['fotos'] ? json_decode($x['fotos'], true) : []; }
@@ -146,9 +147,11 @@ try {
   }
 
   case 'contenedores': {
-    $st = db()->query("SELECT id,producto,cantidad,precio_unidad,total,incoterm,contenedor,puertos,naviera,partida,tipo,contacto,propio
-                       FROM contenedores WHERE situacion='aprobado' ORDER BY propio DESC, creado DESC LIMIT 60");
-    salir(['ok' => true, 'ofertas' => $st->fetchAll()]);
+    $st = db()->query("SELECT id,ref,producto,cantidad,precio_unidad,total,incoterm,contenedor,puertos,naviera,partida,tipo,contacto,propio,detalles
+                       FROM contenedores WHERE situacion='aprobado' ORDER BY propio DESC, orden ASC, creado DESC LIMIT 60");
+    $of = $st->fetchAll();
+    foreach ($of as &$o) { $o['detalles'] = $o['detalles'] ? json_decode($o['detalles'], true) : null; }
+    salir(['ok' => true, 'ofertas' => $of]);
   }
 
   case 'publicar-contenedor': {
@@ -188,6 +191,108 @@ try {
       $st = db()->prepare("UPDATE contenedores SET situacion=? WHERE id=?");
       $st->execute([$acc, $id]);
     }
+    salir(['ok' => true]);
+  }
+
+  // ---- cobros ----
+  case 'pago-config': {
+    require_once __DIR__.'/pagos.php';
+    $tarifas = [];
+    foreach (PRECIOS as $k => $p) $tarifas[$k] = ['importe' => $p['importe'], 'texto' => $p['texto'], 'dias' => $p['dias']];
+    salir(['ok' => true, 'activo' => paypal_configurado(), 'moneda' => MONEDA,
+           'entorno' => defined('PAYPAL_ENTORNO') ? PAYPAL_ENTORNO : 'sandbox',
+           'client_id' => paypal_configurado() ? PAYPAL_CLIENT_ID : '',
+           'precios' => $tarifas]);
+  }
+
+  case 'crear-orden': {
+    require_once __DIR__.'/pagos.php';
+    if (!paypal_configurado()) salir(['error' => 'Los pagos todavía no están activados en este sitio'], 503);
+    $concepto = (string)($_POST['concepto'] ?? '');
+    if (!isset(PRECIOS[$concepto])) salir(['error' => 'Concepto no válido'], 400);
+    if ($concepto === 'destacado') {
+      $id = (int)($_POST['anuncio_id'] ?? 0); $tok = campo('token', 32);
+      $st = db()->prepare("SELECT id FROM anuncios WHERE id=? AND token=?");
+      $st->execute([$id, $tok]);
+      if (!$st->fetch()) salir(['error' => 'Ese anuncio no es tuyo o ya no existe'], 403);
+    }
+    try { $o = paypal_crear_orden($concepto); }
+    catch (Throwable $e) { error_log('pregon paypal: '.$e->getMessage()); salir(['error' => $e->getMessage()], 502); }
+    salir(['ok' => true, 'orden' => $o['id'] ?? '']);
+  }
+
+  case 'capturar-orden': {
+    require_once __DIR__.'/pagos.php';
+    if (!paypal_configurado()) salir(['error' => 'Los pagos todavía no están activados en este sitio'], 503);
+    $orden = campo('orden', 64);
+    $concepto = (string)($_POST['concepto'] ?? '');
+    if ($orden === '' || !isset(PRECIOS[$concepto])) salir(['error' => 'Faltan datos del pago'], 400);
+    // Si ya se registró esta orden, no se cobra ni se aplica dos veces.
+    $st = db()->prepare("SELECT id FROM pagos WHERE referencia=?");
+    $st->execute([$orden]);
+    if ($st->fetch()) salir(['ok' => true, 'repetido' => true]);
+
+    try { $r = paypal_capturar($orden); }
+    catch (Throwable $e) { error_log('pregon paypal: '.$e->getMessage()); salir(['error' => $e->getMessage()], 502); }
+    $c = paypal_cobrado($r);
+    $esperado = PRECIOS[$concepto]['importe'];
+    if ($c['estado'] !== 'COMPLETED' || $c['moneda'] !== MONEDA || abs($c['importe'] - $esperado) > 0.001) {
+      error_log('pregon paypal: cobro que no cuadra '.json_encode($c));
+      salir(['error' => 'El pago no se completó como esperábamos. No se ha aplicado nada.'], 400);
+    }
+    $anuncio = $concepto === 'destacado' ? (int)($_POST['anuncio_id'] ?? 0) : null;
+    $st = db()->prepare("INSERT INTO pagos (concepto,anuncio_id,importe,moneda,pasarela,referencia,pagador,situacion,ip,creado)
+                         VALUES (?,?,?,?,'paypal',?,?,'cobrado',?,NOW())");
+    $st->execute([$concepto, $anuncio, $c['importe'], $c['moneda'], $orden, $c['pagador'], ip()]);
+    if ($concepto === 'destacado' && $anuncio) {
+      $dias = (int)PRECIOS['destacado']['dias'];
+      $st = db()->prepare("UPDATE anuncios SET destacado=1,
+                           destacado_hasta = IF(destacado_hasta IS NULL OR destacado_hasta < NOW(),
+                                                DATE_ADD(NOW(), INTERVAL ? DAY),
+                                                DATE_ADD(destacado_hasta, INTERVAL ? DAY)),
+                           actualizado=NOW() WHERE id=?");
+      $st->execute([$dias, $dias, $anuncio]);
+    }
+    salir(['ok' => true, 'concepto' => $concepto, 'importe' => $c['importe'], 'dias' => PRECIOS[$concepto]['dias']]);
+  }
+
+  case 'pagos': {
+    if (!es_admin()) salir(['error' => 'No autorizado'], 403);
+    $r = db()->query("SELECT p.*, a.titulo FROM pagos p LEFT JOIN anuncios a ON a.id=p.anuncio_id
+                      ORDER BY p.creado DESC LIMIT 60")->fetchAll();
+    salir(['ok' => true, 'pagos' => $r]);
+  }
+
+  case 'sembrar': {
+    if (!es_admin()) salir(['error' => 'No autorizado'], 403);
+    require_once __DIR__.'/productos.php';
+    salir(['ok' => true, 'puestos' => sembrar_catalogo(db())]);
+  }
+
+  case 'editar': {
+    if (!es_admin()) salir(['error' => 'No autorizado'], 403);
+    $id = (int)($_POST['id'] ?? 0);
+    if ($id <= 0) salir(['error' => 'Falta el identificador'], 400);
+    $esCont = ($_POST['tipo'] ?? 'anuncio') === 'contenedor';
+    $permitidos = $esCont
+      ? ['producto' => 120, 'cantidad' => 80, 'precio_unidad' => 60, 'total' => 40,
+         'contenedor' => 40, 'puertos' => 120, 'naviera' => 60, 'contacto' => 120]
+      : ['titulo' => 120, 'descripcion' => 3000, 'subcategoria' => 60,
+         'provincia' => 40, 'municipio' => 40, 'whatsapp' => 30, 'email' => 120];
+    $set = []; $val = [];
+    foreach ($permitidos as $campo => $max) {
+      if (array_key_exists($campo, $_POST)) { $set[] = "`$campo`=?"; $val[] = campo($campo, $max); }
+    }
+    if (!$esCont && array_key_exists('precio', $_POST)) { $set[] = "precio=?"; $val[] = (float)$_POST['precio']; }
+    if (array_key_exists('orden', $_POST)) { $set[] = "orden=?"; $val[] = (int)$_POST['orden']; }
+    if (!$set) salir(['error' => 'No se indicó nada que cambiar'], 400);
+    $val[] = $id;
+    if ($esCont) {
+      $st = db()->prepare("UPDATE contenedores SET ".implode(',', $set)." WHERE id=?");
+    } else {
+      $st = db()->prepare("UPDATE anuncios SET ".implode(',', $set).", actualizado=NOW() WHERE id=?");
+    }
+    $st->execute($val);
     salir(['ok' => true]);
   }
 
