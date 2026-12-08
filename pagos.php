@@ -3,9 +3,10 @@
 // el navegador solo dice qué concepto quiere pagar, nunca cuánto.
 declare(strict_types=1);
 
+// La duración debe coincidir con lo que promete la web (index.html).
 const PRECIOS = [
-  'destacado'  => ['importe' => 1.00, 'dias' => 7,  'texto' => 'Anuncio destacado 7 días'],
-  'publicidad' => ['importe' => 3.00, 'dias' => 30, 'texto' => 'Espacio publicitario 30 días'],
+  'destacado'  => ['importe' => 1.00, 'dias' => 1, 'texto' => 'Anuncio destacado 24 horas'],
+  'publicidad' => ['importe' => 3.00, 'dias' => 1, 'texto' => 'Espacio prioritario 24 horas'],
 ];
 const MONEDA = 'USD';
 
