@@ -55,7 +55,22 @@ function guardar_fotos(): array {
 }
 
 $a = $_GET['a'] ?? '';
-try { crear_tablas(); } catch (Throwable $e) { salir(['error' => 'No se pudo preparar la base de datos'], 500); }
+
+// Comprobación de arranque: config.php presente y completo, base accesible.
+if (PH_FALTA_CONFIG) {
+  salir(['ok'=>false,'paso'=>'config','error'=>'Falta el archivo config.php en public_html'], 503);
+}
+$faltan = config_incompleta();
+if ($faltan) {
+  salir(['ok'=>false,'paso'=>'config','error'=>'config.php no define: '.implode(', ', $faltan)], 503);
+}
+try {
+  crear_tablas();
+} catch (Throwable $e) {
+  error_log('pregon db: '.$e->getMessage());
+  salir(['ok'=>false,'paso'=>'base','error'=>motivo_fallo($e),
+         'detalle'=> es_admin() ? $e->getMessage() : null], 500);
+}
 
 try {
   switch ($a) {
@@ -170,7 +185,15 @@ try {
     salir(['ok' => true]);
   }
 
-  case 'estado': salir(['ok' => true, 'version' => 1, 'moderacion_previa' => defined('MODERACION_PREVIA') && MODERACION_PREVIA]);
+  case 'estado': {
+    $t = [];
+    foreach (['anuncios','contenedores','denuncias','usuarios'] as $tab) {
+      $t[$tab] = (int)db()->query("SELECT COUNT(*) FROM `$tab`")->fetchColumn();
+    }
+    salir(['ok' => true, 'version' => 2, 'base' => DB_NAME, 'tablas' => $t,
+           'moderacion_previa' => defined('MODERACION_PREVIA') && MODERACION_PREVIA,
+           'clave_admin' => defined('ADMIN_CLAVE') && ADMIN_CLAVE !== '']);
+  }
 
   default: salir(['error' => 'Acción desconocida'], 404);
   }

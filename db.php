@@ -2,23 +2,47 @@
 // Conexión y esquema de Pregón Habana.
 // Las credenciales están en config.php, que no se sube al repositorio.
 declare(strict_types=1);
-if (!file_exists(__DIR__.'/config.php')) {
-  http_response_code(503);
-  exit(json_encode(['error'=>'Falta config.php en el servidor']));
+
+define('PH_FALTA_CONFIG', !file_exists(__DIR__.'/config.php'));
+if (!PH_FALTA_CONFIG) require __DIR__.'/config.php';
+
+// Comprueba que config.php trae lo imprescindible.
+function config_incompleta(): array {
+  $f = [];
+  foreach (['DB_NAME','DB_USER','DB_PASS'] as $c) {
+    if (!defined($c) || constant($c) === '') $f[] = $c;
+  }
+  return $f;
 }
-require __DIR__.'/config.php';
 
 function db(): PDO {
   static $pdo = null;
   if ($pdo) return $pdo;
-  $pdo = new PDO(
-    'mysql:host=127.0.0.1;port=3306;dbname='.DB_NAME.';charset=utf8mb4',
-    DB_USER, DB_PASS,
-    [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,
-     PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,
-     PDO::ATTR_EMULATE_PREPARES=>false]
-  );
-  return $pdo;
+  $ult = null;
+  // En Hostinger la base está en la misma máquina. Probamos socket y TCP.
+  foreach (['localhost', '127.0.0.1'] as $h) {
+    $dsn = 'mysql:host='.$h.';dbname='.DB_NAME.';charset=utf8mb4';
+    if ($h === '127.0.0.1') $dsn = 'mysql:host=127.0.0.1;port=3306;dbname='.DB_NAME.';charset=utf8mb4';
+    try {
+      $pdo = new PDO($dsn, DB_USER, DB_PASS,
+        [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,
+         PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,
+         PDO::ATTR_EMULATE_PREPARES=>false]);
+      return $pdo;
+    } catch (Throwable $e) { $ult = $e; }
+  }
+  throw $ult;
+}
+
+// Traduce el fallo a algo entendible, sin revelar credenciales.
+function motivo_fallo(Throwable $e): string {
+  $m = $e->getMessage();
+  if (strpos($m, '1045') !== false) return 'La contraseña o el usuario de la base de datos no coinciden. Revisa DB_USER y DB_PASS en config.php.';
+  if (strpos($m, '1049') !== false) return 'Ese nombre de base de datos no existe. Revisa DB_NAME en config.php.';
+  if (strpos($m, '2002') !== false || strpos($m, '2003') !== false) return 'No se puede contactar con el servidor MySQL desde el sitio.';
+  if (strpos($m, '1044') !== false || strpos($m, '1142') !== false) return 'El usuario existe pero no tiene permisos sobre esa base de datos.';
+  if (strpos($m, 'Undefined constant') !== false || strpos($m, 'undefined constant') !== false) return 'config.php no define bien las constantes. Comprueba que empieza por <?php y que cada línea es define(...);';
+  return 'Fallo al preparar las tablas.';
 }
 
 function crear_tablas(): void {
@@ -37,7 +61,7 @@ function crear_tablas(): void {
     whatsapp VARCHAR(30) DEFAULT '',
     email VARCHAR(120) DEFAULT '',
     tienda VARCHAR(60) DEFAULT '',
-    fotos TEXT DEFAULT NULL,
+    fotos TEXT,
     destacado TINYINT NOT NULL DEFAULT 0,
     destacado_hasta DATETIME DEFAULT NULL,
     situacion VARCHAR(12) NOT NULL DEFAULT 'pendiente',
