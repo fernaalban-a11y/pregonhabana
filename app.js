@@ -4,24 +4,6 @@ var $=function(i){return document.getElementById(i)},
 el=function(n,x){var e=document.createElement(n);if(x!=null)e.textContent=x;return e};
 var SEC={cla:{list:"list",f:"fcla"},sol:{list:"slist",f:"fsol"}};
 
-// Productos propios: van siempre arriba de la sección de energía solar.
-var PROPIOS=[
-{sec:"sol",t:"Kit solar 6 kW + batería 15 kWh con 8 paneles",cat:"Energía solar",sub:"Kits solares",prov:"La Habana",mun:"Cerro",cond:"Nuevo",p:4150,
- imgs:["img/kit8.jpg"],d:"Inversor híbrido Infinisolar de 6 kW, batería LiFePO4 de 15 kWh y 8 paneles de 620 W. Incluye accesorios y protecciones. Entrega en La Habana.",
- w:CONTACTO.wa,mail:CONTACTO.mail,shop:"Yuplen",pro:1},
-{sec:"sol",t:"Kit solar 6 kW + batería 15 kWh con 4 paneles",cat:"Energía solar",sub:"Kits solares",prov:"La Habana",mun:"Cerro",cond:"Nuevo",p:3690,
- imgs:["img/kit4.jpg"],d:"La versión más económica del kit todo en uno, con 4 paneles de 620 W. Incluye accesorios y protecciones.",
- w:CONTACTO.wa,mail:CONTACTO.mail,shop:"Yuplen",pro:1},
-{sec:"sol",t:"Panel solar Ronma Skymax 620 W bifacial",cat:"Energía solar",sub:"Paneles",prov:"La Habana",mun:"Cerro",cond:"Nuevo",p:140,
- imgs:["img/panel.jpg"],d:"N-TOPCon bifacial monocristalino, 23 % de eficiencia, 132 celdas, 2382 × 1134 mm y 33 kg. Precio por panel.",
- w:CONTACTO.wa,mail:CONTACTO.mail,shop:"Yuplen",pro:1},
-{sec:"sol",t:"Kit 6 kW con 8 paneles, instalación incluida",cat:"Energía solar",sub:"Instalación y servicio técnico",prov:"La Habana",mun:"Cerro",cond:"Nuevo",p:6200,
- imgs:["img/prod/kit8-instalado.jpg"],d:"El kit completo montado en tu casa por nuestro equipo: estructura, cableado, protecciones y puesta en marcha el mismo día.",
- w:CONTACTO.wa,mail:CONTACTO.mail,shop:"Yuplen",pro:1},
-{sec:"sol",t:"Kit 6 kW con 4 paneles, instalación incluida",cat:"Energía solar",sub:"Instalación y servicio técnico",prov:"La Habana",mun:"Cerro",cond:"Nuevo",p:5300,
- imgs:["img/prod/kit4-instalado.jpg"],d:"Kit todo en uno con 4 paneles, instalado y funcionando. Incluye accesorios y protecciones.",
- w:CONTACTO.wa,mail:CONTACTO.mail,shop:"Yuplen",pro:1}];
-
 // Solo se ven mientras no haya ningún anuncio real en esa sección.
 var MUESTRA=[
 {sec:"cla",t:"Refrigerador Haier 11 pies",cat:"Electrodomésticos",sub:"Refrigeración",prov:"La Habana",mun:"Playa",cond:"Usado",p:320,d:"Ejemplo de cómo se verá tu anuncio en el listado.",w:"+53 50000000",demo:1},
@@ -129,17 +111,16 @@ var F={q:(f.querySelector("[data-k=q]").value||"").toLowerCase().trim(),
  cat:f.querySelector("[data-k=cat]").value,sub:f.querySelector("[data-k=sub]").value,
  prov:f.querySelector("[data-k=prov]").value,mun:f.querySelector("[data-k=mun]").value,
  cond:f.querySelector("[data-k=cond]").value};
-var propios=PROPIOS.filter(function(a){return a.sec===sec&&coincide(a,F)});
 var pet={sec:sec,prov:F.prov,mun:F.mun,cond:F.cond,q:F.q};
 if(sec==="cla"){pet.cat=F.cat;pet.sub=F.sub}else{pet.sub=F.cat}
 pedir("anuncios",pet).then(function(j){
  var reales=(j&&j.ok&&j.anuncios?j.anuncios:[]).map(fila);
- if(propios.length||reales.length)return pinta(sec,propios.concat(reales));
+ if(reales.length)return pinta(sec,reales);
  if(sec==="cla"){
   var dem=MUESTRA.filter(function(a){return coincide(a,F)});
   if(dem.length)return pinta(sec,dem,"Todavía no hay anuncios publicados. Esto es un ejemplo de cómo se verán.")}
  pinta(sec,[])})
-.catch(function(){pinta(sec,propios,propios.length?null:"No se pudieron cargar los anuncios. Recarga la página en un momento.")})}
+.catch(function(){pinta(sec,[],"No se pudieron cargar los anuncios. Recarga la página en un momento.")})}
 
 // ---- rejilla de categorías ----
 function catGrid(){
@@ -191,6 +172,66 @@ enviar("publicar",fd).then(function(j){
 .catch(function(){btn.disabled=false;btn.textContent=antes;
  msg.className="warn";msg.textContent="No hubo conexión con el servidor. Inténtalo otra vez."})}}
 
+// ---- pagos con PayPal ----
+var PAGO=null, SDK=null;
+function pagoConfig(){
+if(PAGO)return Promise.resolve(PAGO);
+return pedir("pago-config").then(function(j){PAGO=j||{};return PAGO}).catch(function(){PAGO={activo:false};return PAGO})}
+
+function cargarSDK(cid){
+if(SDK)return SDK;
+SDK=new Promise(function(ok,mal){
+ var s=document.createElement("script");
+ s.src="https://www.paypal.com/sdk/js?client-id="+encodeURIComponent(cid)+"&currency=USD&intent=capture";
+ s.onload=function(){ok(window.paypal)};
+ s.onerror=function(){mal(new Error("No se pudo cargar PayPal"))};
+ document.head.append(s)});
+return SDK}
+
+// Pinta el botón de PayPal dentro de "caja" para el concepto indicado.
+function montarPago(caja,concepto,extra,hecho){
+caja.textContent="";
+var aviso=el("div");aviso.className="pagomsg";caja.append(aviso);
+pagoConfig().then(function(c){
+ if(!c.activo){aviso.textContent="Los pagos todavía no están activados en este sitio.";return}
+ aviso.textContent="Abriendo PayPal...";
+ return cargarSDK(c.client_id).then(function(pp){
+  aviso.textContent="";
+  var hueco=el("div");caja.append(hueco);
+  pp.Buttons({
+   style:{layout:"vertical",height:42,label:"pay"},
+   createOrder:function(){
+    var fd=new FormData();fd.append("concepto",concepto);
+    Object.keys(extra||{}).forEach(function(k){fd.append(k,extra[k])});
+    return enviar("crear-orden",fd).then(function(j){
+     if(!j||!j.ok)throw new Error((j&&j.error)||"No se pudo iniciar el pago");
+     return j.orden})},
+   onApprove:function(d){
+    aviso.textContent="Confirmando el pago...";
+    var fd=new FormData();fd.append("orden",d.orderID);fd.append("concepto",concepto);
+    Object.keys(extra||{}).forEach(function(k){fd.append(k,extra[k])});
+    return enviar("capturar-orden",fd).then(function(j){
+     if(j&&j.ok){caja.textContent="";
+      var cuanto=(j.dias||1)===1?"24 horas":((j.dias)+" días");
+      var ok=el("p",concepto==="destacado"
+       ?"Pago recibido. Tu anuncio ya aparece destacado durante "+cuanto+"."
+       :"Pago recibido. Te escribimos enseguida para colocar tu anuncio.");
+      ok.className="pagook";caja.append(ok);if(hecho)hecho()}
+     else{aviso.textContent=(j&&j.error)||"El pago no se pudo confirmar."}})},
+   onCancel:function(){aviso.textContent="Pago cancelado. No se ha cobrado nada."},
+   onError:function(){aviso.textContent="PayPal dio un error. No se ha cobrado nada."}
+  }).render(hueco)})})
+.catch(function(){aviso.textContent="No se pudo abrir PayPal. Inténtalo más tarde."})}
+
+function bloquePublicidad(){
+var d=el("div");d.className="mine promo";
+d.append(el("h3","Espacio publicitario · 3 USD"));
+d.append(el("p","Tu banner en el espacio prioritario de la portada durante 24 horas. Al pagar te escribimos para pedirte la imagen y el enlace."));
+var caja=el("div");
+var b=el("button","Contratar por 3 USD");b.className="btn btn-p";
+b.onclick=function(){b.remove();montarPago(caja,"publicidad",{})};
+d.append(b,caja);return d}
+
 // ---- cuenta ----
 var me=null;
 function drawMine(){
@@ -200,7 +241,8 @@ if(me){var h=el("div");h.style.cssText="display:flex;justify-content:space-betwe
  var out=el("button","Salir");out.className="btn btn-o";
  out.onclick=function(){me=null;$("reflink").value="https://pregonhabana.com/?r=invitado";drawMine()};
  h.append(el("h3","Hola, "+me),out);m.append(h)}
-if(!lista.length){m.append(el("p","Aún no has publicado nada desde este teléfono u ordenador. Los anuncios que publiques aparecerán aquí para renovarlos."));return}
+if(!lista.length){m.append(el("p","Aún no has publicado nada desde este teléfono u ordenador. Los anuncios que publiques aparecerán aquí para renovarlos."));
+ m.append(bloquePublicidad());return}
 m.append(el("h3","Tus anuncios ("+lista.length+")"));
 lista.forEach(function(a){
 var d=el("div");d.className="mine";
@@ -222,7 +264,12 @@ bo.onclick=function(){if(!confirm("¿Eliminar este anuncio? No se puede deshacer
   else{bo.textContent=(j&&j.error)||"No se pudo eliminar"}})
  .catch(function(){bo.textContent="Sin conexión";bo.disabled=false})};
 var row=el("div");row.style.cssText="display:flex;gap:8px;flex-wrap:wrap";row.append(rn,bo);
-d.append(el("strong",a.t),el("small",a.cat+" · "+a.prov+" · "+est),row);m.append(d)})}
+var caja=el("div");caja.className="pagocaja";
+var ds=el("button","Destacar por 1 USD");ds.className="btn btn-a";
+ds.onclick=function(){ds.remove();montarPago(caja,"destacado",{anuncio_id:a.id,token:a.token},function(){render(a.sec)})};
+row.append(ds);
+d.append(el("strong",a.t),el("small",a.cat+" · "+a.prov+" · "+est),row,caja);m.append(d)});
+m.append(bloquePublicidad())}
 
 $("login").onsubmit=function(e){e.preventDefault();
 me=$("user").value.trim()||null;$("user").value="";
