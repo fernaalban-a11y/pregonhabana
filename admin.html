@@ -13,6 +13,7 @@ header h1{font:700 20px/1.2 Fraunces,Georgia,serif;margin:0}
 header small{color:#bfe0dc}
 .wrap{max-width:1000px;margin:0 auto;padding:22px 20px 70px}
 h2{font:700 22px/1.3 Fraunces,Georgia,serif;margin:30px 0 4px}
+.pill.est{background:#f0a500;color:#2a1c00;font-weight:600;text-transform:uppercase;letter-spacing:.6px;font-size:11.5px}
 h2 .n{font:600 13px Outfit,sans-serif;background:var(--amber);color:#2a1c00;border-radius:999px;padding:2px 9px;vertical-align:3px;margin-left:8px}
 .panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
 label{display:block;font-weight:500;font-size:14px;margin-bottom:5px}
@@ -51,6 +52,8 @@ input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10
 <h2>Anuncios por revisar<span class="n" id="na">0</span></h2><div id="lan"></div>
 <h2>Ofertas por contenedor<span class="n" id="nc">0</span></h2><div id="lco"></div>
 <h2>Denuncias<span class="n" id="nd">0</span></h2><div id="lde"></div>
+<h2>Anuncios ya publicados<span class="n" id="np">0</span></h2><div id="lpu"></div>
+<h2>Ofertas ya publicadas<span class="n" id="npc">0</span></h2><div id="lpc"></div>
 </div>
 </div>
 <script>
@@ -71,6 +74,7 @@ $("recargar").onclick=function(){cargar()};
 
 function meta(o){
 var d=el("div");
+if(o.situacion&&o.situacion!=="pendiente"){var sq=el("span",o.situacion);sq.className="pill est";d.append(sq)}
 [o.estado,o.subcategoria||o.categoria,
  (o.provincia||"")+(o.municipio?" · "+o.municipio:""),
  "Recibido: "+String(o.creado||"").replace("T"," ").slice(0,16),
@@ -78,7 +82,7 @@ var d=el("div");
 .forEach(function(t){if(!t)return;var s=el("span",t);s.className="pill";d.append(s)});
 return d}
 
-function acciones(tipo,id,recar){
+function acciones(tipo,id,recar,sit){
 var r=el("div");r.className="row";
 function mandar(accion,motivo){
  Array.prototype.forEach.call(r.querySelectorAll("button"),function(b){b.disabled=true});
@@ -86,10 +90,18 @@ function mandar(accion,motivo){
   if(j&&j.ok)return recar();
   r.append(el("span",(j&&j.error)||"No se pudo guardar"));
   Array.prototype.forEach.call(r.querySelectorAll("button"),function(b){b.disabled=false})})}
-var ok=el("button","Aprobar");ok.className="btn btn-p";ok.onclick=function(){mandar("aprobado")};
-var no=el("button","Rechazar");no.className="btn btn-x";
-no.onclick=function(){var m=prompt("Motivo del rechazo (opcional):","");if(m===null)return;mandar("rechazado",m)};
-r.append(ok,no);return r}
+if(sit==="aprobado"){
+ var rt=el("button","Retirar de la web");rt.className="btn btn-x";
+ rt.onclick=function(){var m=prompt("Motivo (solo para tu registro):","");if(m===null)return;mandar("retirado",m)};
+ r.append(rt);return r}
+var ok=el("button",sit&&sit!=="pendiente"?"Volver a publicar":"Aprobar");ok.className="btn btn-p";
+ok.onclick=function(){mandar("aprobado")};
+r.append(ok);
+if(!sit||sit==="pendiente"){
+ var no=el("button","Rechazar");no.className="btn btn-x";
+ no.onclick=function(){var m=prompt("Motivo del rechazo (opcional):","");if(m===null)return;mandar("rechazado",m)};
+ r.append(no)}
+return r}
 
 function pintarAnuncio(o,recar){
 var d=el("div");d.className="item";
@@ -102,17 +114,18 @@ if(fotos.length){var g=el("div");g.className="fotos";
 var c=el("div");c.className="row";
 if(o.whatsapp){var w=el("a","WhatsApp "+o.whatsapp);w.className="btn btn-o";
  w.href="https://wa.me/"+String(o.whatsapp).replace(/[^0-9]/g,"");w.target="_blank";w.rel="noopener";c.append(w)}
-d.append(c,acciones("anuncio",o.id,recar));return d}
+d.append(c,acciones("anuncio",o.id,recar,o.situacion));return d}
 
 function pintarCont(o,recar){
 var d=el("div");d.className="item";
 d.append(el("h3",o.producto));
 var p=el("div",o.precio_unidad);p.className="price";d.append(p);
 var m=el("div");
+if(o.situacion&&o.situacion!=="pendiente"){var sp=el("span",o.situacion);sp.className="pill est";m.append(sp)}
 ["Cantidad: "+o.cantidad,"Contenedor: "+o.contenedor,"Puertos: "+o.puertos,
  "Total: "+o.total+" USD","Contacto: "+o.contacto]
 .forEach(function(t){var s=el("span",t);s.className="pill";m.append(s)});
-d.append(m,acciones("contenedor",o.id,recar));return d}
+d.append(m,acciones("contenedor",o.id,recar,o.situacion));return d}
 
 function pintarDen(o,recar){
 var d=el("div");d.className="item";
@@ -149,6 +162,13 @@ return post("pendientes").then(function(j){
  co.forEach(function(o){lc.append(pintarCont(o,cargar))});
  if(!de.length)vaciar(ld,"Ninguna denuncia pendiente.");
  de.forEach(function(o){ld.append(pintarDen(o,cargar))});
+ var pu=j.publicados||[],pc=j.publicados_cont||[];
+ $("np").textContent=pu.length;$("npc").textContent=pc.length;
+ var lp=$("lpu"),lq=$("lpc");lp.textContent="";lq.textContent="";
+ if(!pu.length)vaciar(lp,"Todavia no hay anuncios publicados.");
+ pu.forEach(function(o){lp.append(pintarAnuncio(o,cargar))});
+ if(!pc.length)vaciar(lq,"Todavia no hay ofertas publicadas.");
+ pc.forEach(function(o){lq.append(pintarCont(o,cargar))});
  return fetch(API+"?a=estado").then(function(r){return r.json()}).then(function(s){
   var e=$("estado");e.textContent="";
   if(!s||!s.ok)return;

@@ -168,7 +168,11 @@ try {
     $co = db()->query("SELECT * FROM contenedores WHERE situacion='pendiente' ORDER BY creado LIMIT 100")->fetchAll();
     $de = db()->query("SELECT d.*, a.titulo FROM denuncias d LEFT JOIN anuncios a ON a.id=d.anuncio_id
                        WHERE d.resuelta=0 ORDER BY d.creado LIMIT 100")->fetchAll();
-    salir(['ok' => true, 'anuncios' => $an, 'contenedores' => $co, 'denuncias' => $de]);
+    // Lo ya publicado, para poder retirarlo sin entrar en la base a mano.
+    $ra = db()->query("SELECT * FROM anuncios WHERE situacion<>'pendiente' ORDER BY actualizado DESC LIMIT 40")->fetchAll();
+    $rc = db()->query("SELECT * FROM contenedores WHERE situacion<>'pendiente' ORDER BY creado DESC LIMIT 40")->fetchAll();
+    salir(['ok' => true, 'anuncios' => $an, 'contenedores' => $co, 'denuncias' => $de,
+           'publicados' => $ra, 'publicados_cont' => $rc]);
   }
 
   case 'moderar': {
