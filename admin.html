@@ -49,9 +49,15 @@ input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10
 </div>
 <div id="todo" hidden>
 <div id="estado"></div>
+<div class="panel" id="catalogo">
+<strong>Catálogo propio</strong>
+<p style="color:var(--ink2);margin:6px 0 0;font-size:15px">Los kits solares y las ofertas de contenedor de Yuplen. Al cargarlos pasan a la base de datos y puedes cambiarles el precio aquí mismo. Si ya están, no se duplican.</p>
+<div class="row"><button class="btn btn-a" id="sembrar">Cargar mis productos</button><span id="smsg" class="vacio"></span></div>
+</div>
 <h2>Anuncios por revisar<span class="n" id="na">0</span></h2><div id="lan"></div>
 <h2>Ofertas por contenedor<span class="n" id="nc">0</span></h2><div id="lco"></div>
 <h2>Denuncias<span class="n" id="nd">0</span></h2><div id="lde"></div>
+<h2>Pagos recibidos<span class="n" id="npg">0</span></h2><div id="lpg"></div>
 <h2>Anuncios ya publicados<span class="n" id="np">0</span></h2><div id="lpu"></div>
 <h2>Ofertas ya publicadas<span class="n" id="npc">0</span></h2><div id="lpc"></div>
 </div>
@@ -71,6 +77,16 @@ sessionStorage.setItem("ph_clave",$("clave").value);$("clave").value="";
 $("lmsg").textContent="Comprobando...";cargar()};
 $("salir").onclick=function(){sessionStorage.removeItem("ph_clave");location.reload()};
 $("recargar").onclick=function(){cargar()};
+$("sembrar").onclick=function(){
+var b=$("sembrar"),m=$("smsg");b.disabled=true;m.textContent="Cargando el catálogo...";
+post("sembrar").then(function(j){
+ b.disabled=false;
+ if(!j||!j.ok){m.textContent=(j&&j.error)||"No se pudo cargar.";return}
+ var p=j.puestos||{};
+ m.textContent="Listo: "+(p.solar||0)+" productos solares y "+(p.contenedores||0)+
+  " ofertas nuevas"+(p.saltados?", "+p.saltados+" ya estaban":"")+".";
+ cargar()})
+.catch(function(){b.disabled=false;m.textContent="Sin conexión."})};
 
 function meta(o){
 var d=el("div");
@@ -114,7 +130,9 @@ if(fotos.length){var g=el("div");g.className="fotos";
 var c=el("div");c.className="row";
 if(o.whatsapp){var w=el("a","WhatsApp "+o.whatsapp);w.className="btn btn-o";
  w.href="https://wa.me/"+String(o.whatsapp).replace(/[^0-9]/g,"");w.target="_blank";w.rel="noopener";c.append(w)}
-d.append(c,acciones("anuncio",o.id,recar,o.situacion));return d}
+var acc=acciones("anuncio",o.id,recar,o.situacion);
+acc.append(botonEditar("anuncio",o,recar,d));
+d.append(c,acc);return d}
 
 function pintarCont(o,recar){
 var d=el("div");d.className="item";
@@ -125,7 +143,9 @@ if(o.situacion&&o.situacion!=="pendiente"){var sp=el("span",o.situacion);sp.clas
 ["Cantidad: "+o.cantidad,"Contenedor: "+o.contenedor,"Puertos: "+o.puertos,
  "Total: "+o.total+" USD","Contacto: "+o.contacto]
 .forEach(function(t){var s=el("span",t);s.className="pill";m.append(s)});
-d.append(m,acciones("contenedor",o.id,recar,o.situacion));return d}
+var accC=acciones("contenedor",o.id,recar,o.situacion);
+accC.append(botonEditar("contenedor",o,recar,d));
+d.append(m,accC);return d}
 
 function pintarDen(o,recar){
 var d=el("div");d.className="item";
@@ -139,6 +159,43 @@ q.onclick=function(){q.disabled=true;
 var k=el("button","Dejarlo publicado");k.className="btn btn-o";
 k.onclick=function(){k.disabled=true;post("resolver-denuncia",{id:o.id}).then(recar)};
 r.append(q,k);d.append(r);return d}
+
+function editor(tipo,o,recar){
+var campos = tipo==="contenedor"
+ ? [["producto","Producto"],["precio_unidad","Precio por unidad"],["cantidad","Cantidad"],
+    ["total","Total en USD"],["contenedor","Contenedor"],["puertos","Embarque"],["naviera","Naviera"]]
+ : [["titulo","Título"],["precio","Precio en USD"],["subcategoria","Subcategoría"],
+    ["descripcion","Descripción"],["whatsapp","WhatsApp"],["email","Correo"]];
+var f=el("form");f.className="panel";f.style.marginTop="10px";
+var dentro={};
+campos.forEach(function(c){
+ var l=el("label",c[1]);l.style.marginTop="8px";
+ var i=el("input");i.value=o[c[0]]==null?"":String(o[c[0]]);
+ if(c[0]==="precio")i.type="number",i.step="0.01",i.min="0";
+ dentro[c[0]]=i;f.append(l,i)});
+var r=el("div");r.className="row";
+var g=el("button","Guardar");g.className="btn btn-p";g.type="submit";
+var x=el("button","Cancelar");x.className="btn btn-o";x.type="button";
+x.onclick=function(){f.remove()};
+var msg=el("span");msg.className="vacio";
+r.append(g,x,msg);f.append(r);
+f.onsubmit=function(ev){ev.preventDefault();
+ g.disabled=true;msg.textContent="Guardando...";
+ var datos={id:o.id,tipo:tipo};
+ Object.keys(dentro).forEach(function(k){datos[k]=dentro[k].value});
+ post("editar",datos).then(function(j){
+  if(j&&j.ok){msg.textContent="Guardado";recar()}
+  else{g.disabled=false;msg.textContent=(j&&j.error)||"No se pudo guardar"}})
+ .catch(function(){g.disabled=false;msg.textContent="Sin conexión"})};
+return f}
+
+function botonEditar(tipo,o,recar,caja){
+var b=el("button","Editar");b.className="btn btn-o";
+b.onclick=function(){
+ var ya=caja.querySelector("form");
+ if(ya){ya.remove();return}
+ caja.append(editor(tipo,o,recar))};
+return b}
 
 function vaciar(cont,texto){var p=el("p",texto);p.className="vacio";cont.append(p)}
 
@@ -169,6 +226,19 @@ return post("pendientes").then(function(j){
  pu.forEach(function(o){lp.append(pintarAnuncio(o,cargar))});
  if(!pc.length)vaciar(lq,"Todavia no hay ofertas publicadas.");
  pc.forEach(function(o){lq.append(pintarCont(o,cargar))});
+ post("pagos").then(function(pg){
+  var lg=$("lpg");lg.textContent="";
+  var lp2=(pg&&pg.ok&&pg.pagos)?pg.pagos:[];
+  $("npg").textContent=lp2.length;
+  if(!lp2.length){vaciar(lg,"Todavia no se ha cobrado nada.");return}
+  lp2.forEach(function(x){
+   var d=el("div");d.className="item";
+   d.append(el("h3",(+x.importe).toFixed(2)+" "+x.moneda+" · "+x.concepto));
+   var m=el("div");
+   [x.titulo?"Anuncio: "+x.titulo:"Sin anuncio asociado","Pagador: "+(x.pagador||"sin correo"),
+    "PayPal: "+x.referencia,String(x.creado).slice(0,16),x.situacion]
+   .forEach(function(t){var sp=el("span",t);sp.className="pill";m.append(sp)});
+   d.append(m);lg.append(d)})}).catch(function(){});
  return fetch(API+"?a=estado").then(function(r){return r.json()}).then(function(s){
   var e=$("estado");e.textContent="";
   if(!s||!s.ok)return;
