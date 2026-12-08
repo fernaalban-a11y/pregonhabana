@@ -136,6 +136,15 @@ try {
     salir(['ok' => true, 'restantes' => 2 - $n]);
   }
 
+  case 'eliminar': {
+    $id = (int)($_POST['id'] ?? 0); $tok = campo('token', 32);
+    if ($id <= 0 || $tok === '') salir(['error' => 'Faltan datos'], 400);
+    $st = db()->prepare("UPDATE anuncios SET situacion='retirado', actualizado=NOW() WHERE id=? AND token=?");
+    $st->execute([$id, $tok]);
+    if (!$st->rowCount()) salir(['error' => 'No encontrado'], 404);
+    salir(['ok' => true]);
+  }
+
   case 'contenedores': {
     $st = db()->query("SELECT id,producto,cantidad,precio_unidad,total,incoterm,contenedor,puertos,naviera,partida,tipo,contacto,propio
                        FROM contenedores WHERE situacion='aprobado' ORDER BY propio DESC, creado DESC LIMIT 60");
