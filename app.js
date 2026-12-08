@@ -1,8 +1,11 @@
 (function(){
+var API="api.php";
 var $=function(i){return document.getElementById(i)},
 el=function(n,x){var e=document.createElement(n);if(x!=null)e.textContent=x;return e};
 var SEC={cla:{list:"list",f:"fcla"},sol:{list:"slist",f:"fsol"}};
-var ads=[
+
+// Productos propios: van siempre arriba de la sección de energía solar.
+var PROPIOS=[
 {sec:"sol",t:"Kit solar 6 kW + batería 15 kWh con 8 paneles",cat:"Energía solar",sub:"Kits solares",prov:"La Habana",mun:"Cerro",cond:"Nuevo",p:4150,
  imgs:["img/kit8.jpg"],d:"Inversor híbrido Infinisolar de 6 kW, batería LiFePO4 de 15 kWh y 8 paneles de 620 W. Incluye accesorios y protecciones. Entrega en La Habana.",
  w:CONTACTO.wa,mail:CONTACTO.mail,shop:"Yuplen",pro:1},
@@ -17,14 +20,34 @@ var ads=[
  w:CONTACTO.wa,mail:CONTACTO.mail,shop:"Yuplen",pro:1},
 {sec:"sol",t:"Kit 6 kW con 4 paneles, instalación incluida",cat:"Energía solar",sub:"Instalación y servicio técnico",prov:"La Habana",mun:"Cerro",cond:"Nuevo",p:5300,
  imgs:["img/prod/kit4-instalado.jpg"],d:"Kit todo en uno con 4 paneles, instalado y funcionando. Incluye accesorios y protecciones.",
- w:CONTACTO.wa,mail:CONTACTO.mail,shop:"Yuplen",pro:1},
-{sec:"cla",t:"Refrigerador Haier 11 pies (ejemplo)",cat:"Electrodomésticos",sub:"Refrigeración",prov:"La Habana",mun:"Playa",cond:"Usado",p:320,d:"Anuncio de muestra para ver cómo se ve el listado.",w:"+53 50000000"},
-{sec:"cla",t:"Reparación de móviles a domicilio (ejemplo)",cat:"Servicios",sub:"Reparaciones",prov:"La Habana",mun:"Cerro",cond:"Nuevo",p:10,d:"Anuncio de muestra.",w:"+53 50000000"},
-{sec:"cla",t:"Bicicleta de montaña (ejemplo)",cat:"Vehículos",sub:"Bicicletas",prov:"La Habana",mun:"Plaza de la Revolución",cond:"Usado",p:90,d:"Anuncio de muestra.",w:"+53 50000000"},
-{sec:"cla",t:"Apartamento 2/4 en Vedado (ejemplo)",cat:"Inmobiliaria",sub:"Apartamentos",prov:"La Habana",mun:"Plaza de la Revolución",cond:"Usado",p:35000,d:"Anuncio de muestra.",w:"+53 50000000"},
-{sec:"cla",t:"Moto eléctrica con batería nueva (ejemplo)",cat:"Vehículos",sub:"Motos y bicimotos",prov:"La Habana",mun:"Marianao",cond:"Usado",p:1250,d:"Anuncio de muestra.",w:"+53 50000000"},
-{sec:"cla",t:"Juego de sala de madera (ejemplo)",cat:"Hogar",sub:"Muebles",prov:"Matanzas",mun:"",cond:"Usado",p:450,d:"Anuncio de muestra.",w:"+53 50000000"},
-{sec:"cla",t:"Clases de inglés en línea (ejemplo)",cat:"Servicios",sub:"Clases y cursos",prov:"Santiago de Cuba",mun:"",cond:"Nuevo",p:15,d:"Anuncio de muestra.",w:"+53 50000000"}];
+ w:CONTACTO.wa,mail:CONTACTO.mail,shop:"Yuplen",pro:1}];
+
+// Solo se ven mientras no haya ningún anuncio real en esa sección.
+var MUESTRA=[
+{sec:"cla",t:"Refrigerador Haier 11 pies",cat:"Electrodomésticos",sub:"Refrigeración",prov:"La Habana",mun:"Playa",cond:"Usado",p:320,d:"Ejemplo de cómo se verá tu anuncio en el listado.",w:"+53 50000000",demo:1},
+{sec:"cla",t:"Reparación de móviles a domicilio",cat:"Servicios",sub:"Reparaciones",prov:"La Habana",mun:"Cerro",cond:"Nuevo",p:10,d:"Ejemplo de cómo se verá tu anuncio en el listado.",w:"+53 50000000",demo:1},
+{sec:"cla",t:"Bicicleta de montaña",cat:"Vehículos",sub:"Bicicletas",prov:"La Habana",mun:"Plaza de la Revolución",cond:"Usado",p:90,d:"Ejemplo de cómo se verá tu anuncio en el listado.",w:"+53 50000000",demo:1},
+{sec:"cla",t:"Apartamento 2/4 en Vedado",cat:"Inmobiliaria",sub:"Apartamentos",prov:"La Habana",mun:"Plaza de la Revolución",cond:"Usado",p:35000,d:"Ejemplo de cómo se verá tu anuncio en el listado.",w:"+53 50000000",demo:1},
+{sec:"cla",t:"Moto eléctrica con batería nueva",cat:"Vehículos",sub:"Motos y bicimotos",prov:"La Habana",mun:"Marianao",cond:"Usado",p:1250,d:"Ejemplo de cómo se verá tu anuncio en el listado.",w:"+53 50000000",demo:1},
+{sec:"cla",t:"Juego de sala de madera",cat:"Hogar",sub:"Muebles",prov:"Matanzas",mun:"",cond:"Usado",p:450,d:"Ejemplo de cómo se verá tu anuncio en el listado.",w:"+53 50000000",demo:1}];
+
+// ---- puente con la base de datos ----
+function pedir(a,q){
+var u=API+"?a="+a;
+if(q)Object.keys(q).forEach(function(k){if(q[k])u+="&"+k+"="+encodeURIComponent(q[k])});
+return fetch(u,{headers:{"Accept":"application/json"}}).then(function(r){return r.json()})}
+function enviar(a,fd){
+return fetch(API+"?a="+a,{method:"POST",body:fd}).then(function(r){return r.json()})}
+// Traduce una fila de la base al formato que usan las tarjetas.
+function fila(r){return {id:+r.id,sec:r.seccion,t:r.titulo,cat:r.categoria,sub:r.subcategoria,
+ prov:r.provincia,mun:r.municipio,cond:r.estado,p:+r.precio,d:r.descripcion,
+ w:r.whatsapp,mail:r.email,shop:r.tienda,imgs:r.fotos||[],pro:+r.destacado}}
+
+// ---- mis anuncios, guardados en este navegador ----
+function mios(){try{return JSON.parse(localStorage.getItem("ph_mios")||"[]")}catch(e){return[]}}
+function anotarMio(o){var m=mios();m.unshift(o);localStorage.setItem("ph_mios",JSON.stringify(m.slice(0,60)))}
+function actualizarMio(id,cambios){var m=mios();m.forEach(function(x){if(x.id===id)Object.keys(cambios).forEach(function(k){x[k]=cambios[k]})});
+localStorage.setItem("ph_mios",JSON.stringify(m))}
 
 function opts(s,arr,first){s.textContent="";if(first)s.add(new Option(first,""));arr.forEach(function(x){s.add(new Option(x,x))})}
 function cats(){return Object.keys(CAT)}
@@ -45,7 +68,8 @@ c.onchange=function(){
  render(sec)};
 p.onchange=function(){opts(m,p.value?PROV[p.value]:[],"Todos los municipios");render(sec)};
 [s,m,e].forEach(function(x){x.onchange=function(){render(sec)}});
-f.querySelector("[data-k=q]").oninput=function(){render(sec)};
+var esp=null;
+f.querySelector("[data-k=q]").oninput=function(){clearTimeout(esp);esp=setTimeout(function(){render(sec)},350)};
 if(sec==="cla")opts(s,[],"Elige una categoría primero");else s.parentNode.hidden=true;
 }
 
@@ -63,6 +87,7 @@ if(a.imgs&&a.imgs.length){
 else{var ph=el("div","Sin foto");ph.className="ph";d.append(ph)}
 var p=el("div");p.className="pad";
 if(a.pro){var b=el("span","Destacado");b.className="badge";p.append(b)}
+if(a.demo){var bd=el("span","Ejemplo");bd.className="badge";p.append(bd)}
 p.append(el("h3",a.t));
 var pr=el("div",(+a.p).toLocaleString("es-ES")+" USD");pr.className="price";p.append(pr);
 p.append(el("p",a.d));
@@ -75,27 +100,48 @@ var r=el("div");r.className="row";
 if(a.w){var w=el("a","WhatsApp");w.className="btn btn-wa";w.href="https://wa.me/"+a.w.replace(/[^0-9]/g,"")+"?text="+encodeURIComponent("Hola, vi en Pregón Habana: "+a.t);w.target="_blank";w.rel="noopener";r.append(w)}
 if(a.mail){var ml=el("a","Correo");ml.className="btn btn-o";ml.href="mailto:"+a.mail+"?subject="+encodeURIComponent(a.t);r.append(ml)}
 if(a.shop){var tn=el("a","Ver en la tienda");tn.className="btn btn-p";tn.href=CONTACTO.tienda;tn.target="_blank";tn.rel="noopener";r.append(tn)}
-var dn=el("button","Denunciar");dn.className="btn btn-o";dn.onclick=function(){dn.textContent="Denuncia enviada";dn.disabled=true};
-r.append(dn);p.append(r);d.append(p);return d}
+if(a.id&&!a.demo){var dn=el("button","Denunciar");dn.className="btn btn-o";
+ dn.onclick=function(){dn.disabled=true;dn.textContent="Enviando...";
+  var fd=new FormData();fd.append("id",a.id);fd.append("motivo","Denunciado desde el listado");
+  enviar("denunciar",fd).then(function(){dn.textContent="Denuncia enviada"})
+  .catch(function(){dn.textContent="No se pudo enviar";dn.disabled=false})};
+ r.append(dn)}
+p.append(r);d.append(p);return d}
 
-function render(sec){
-var f=$(SEC[sec].f),l=$(SEC[sec].list),n=0;
-var q=(f.querySelector("[data-k=q]").value||"").toLowerCase(),
-C=f.querySelector("[data-k=cat]").value,S=f.querySelector("[data-k=sub]").value,
-P=f.querySelector("[data-k=prov]").value,M=f.querySelector("[data-k=mun]").value,E=f.querySelector("[data-k=cond]").value;
-l.textContent="";
-ads.filter(function(a){return a.sec===sec})
-.filter(function(a){
- if(q&&(a.t+" "+a.d).toLowerCase().indexOf(q)<0)return false;
- if(sec==="cla"){if(C&&a.cat!==C)return false;if(S&&a.sub!==S)return false}
- else{if(C&&a.sub!==C)return false}
- if(P&&a.prov!==P)return false;if(M&&a.mun!==M)return false;
- if(E&&a.cond!==E)return false;return true})
-.sort(function(x,y){return (y.pro||0)-(x.pro||0)})
-.forEach(function(a){l.append(card(a));n++;
+function pinta(sec,lista,aviso){
+var l=$(SEC[sec].list);l.textContent="";
+if(aviso){var av=el("p",aviso);av.className="warn";l.append(av)}
+var n=0;
+lista.forEach(function(a){l.append(card(a));n++;
  if(n===3){var m=el("div","ANUNCIO · rectángulo 336×280");m.className="ad box";l.append(m)}});
 if(!n)l.append(el("p","No hay anuncios con esos filtros. Prueba a quitar alguno."));
-var c=$("c"+sec);if(c)c.textContent=ads.filter(function(a){return a.sec===sec}).length}
+var c=$("c"+sec);if(c)c.textContent=n;
+if(window.phReveal)window.phReveal()}
+
+function coincide(a,F){
+if(F.q&&(a.t+" "+a.d).toLowerCase().indexOf(F.q)<0)return false;
+if(a.sec==="cla"){if(F.cat&&a.cat!==F.cat)return false;if(F.sub&&a.sub!==F.sub)return false}
+else{if(F.cat&&a.sub!==F.cat)return false}
+if(F.prov&&a.prov!==F.prov)return false;if(F.mun&&a.mun!==F.mun)return false;
+if(F.cond&&a.cond!==F.cond)return false;return true}
+
+function render(sec){
+var f=$(SEC[sec].f);
+var F={q:(f.querySelector("[data-k=q]").value||"").toLowerCase().trim(),
+ cat:f.querySelector("[data-k=cat]").value,sub:f.querySelector("[data-k=sub]").value,
+ prov:f.querySelector("[data-k=prov]").value,mun:f.querySelector("[data-k=mun]").value,
+ cond:f.querySelector("[data-k=cond]").value};
+var propios=PROPIOS.filter(function(a){return a.sec===sec&&coincide(a,F)});
+var pet={sec:sec,prov:F.prov,mun:F.mun,cond:F.cond,q:F.q};
+if(sec==="cla"){pet.cat=F.cat;pet.sub=F.sub}else{pet.sub=F.cat}
+pedir("anuncios",pet).then(function(j){
+ var reales=(j&&j.ok&&j.anuncios?j.anuncios:[]).map(fila);
+ if(propios.length||reales.length)return pinta(sec,propios.concat(reales));
+ if(sec==="cla"){
+  var dem=MUESTRA.filter(function(a){return coincide(a,F)});
+  if(dem.length)return pinta(sec,dem,"Todavía no hay anuncios publicados. Esto es un ejemplo de cómo se verán.")}
+ pinta(sec,[])})
+.catch(function(){pinta(sec,propios,propios.length?null:"No se pudieron cargar los anuncios. Recarga la página en un momento.")})}
 
 // ---- rejilla de categorías ----
 function catGrid(){
@@ -122,39 +168,55 @@ $("pimg").onchange=function(){
  var n=$("pimg").files.length;
  $("pimgmsg").textContent=n>3?"Solo se publican las 3 primeras fotos.":(n?n+" foto"+(n>1?"s":"")+" seleccionada"+(n>1?"s":""):"")};
 $("f").onsubmit=function(ev){ev.preventDefault();
-var f=ev.target,files=[].slice.call(f.img.files,0,3),imgs=[],done=0;
-var a={sec:f.cat.value==="Energía solar"?"sol":"cla",t:f.t.value,cat:f.cat.value,sub:f.sub.value,
- prov:f.prov.value,mun:f.mun.value,cond:f.cond.value,p:f.p.value,d:f.d.value,w:f.w.value,
- owner:me,used:0,day:today(),imgs:imgs};
-function finish(){ads.unshift(a);f.reset();$("pimgmsg").textContent="";
+var f=ev.target,btn=f.querySelector("button"),msg=$("msg");
+var fd=new FormData();
+fd.append("titulo",f.t.value);fd.append("categoria",f.cat.value);fd.append("subcategoria",f.sub.value);
+fd.append("provincia",f.prov.value);fd.append("municipio",f.mun.value);fd.append("estado",f.cond.value);
+fd.append("precio",f.p.value);fd.append("descripcion",f.d.value);fd.append("whatsapp",f.w.value);
+if(me)fd.append("usuario",me);
+[].slice.call(f.img.files,0,3).forEach(function(file){fd.append("fotos[]",file)});
+btn.disabled=true;var antes=btn.textContent;btn.textContent="Publicando...";
+msg.className="";msg.textContent="Subiendo el anuncio y las fotos...";
+enviar("publicar",fd).then(function(j){
+ btn.disabled=false;btn.textContent=antes;
+ if(!j||!j.ok){msg.className="warn";msg.textContent=(j&&j.error)||"No se pudo publicar. Inténtalo otra vez.";return}
+ var sec=f.cat.value==="Energía solar"?"sol":"cla";
+ anotarMio({id:j.id,token:j.token,t:f.t.value,cat:f.cat.value,prov:f.prov.value,sec:sec,situacion:j.situacion});
+ f.reset();$("pimgmsg").textContent="";
  opts($("psub"),[],"Elige una categoría primero");opts($("pmun"),[],"Municipio (si aplica)");
- show(a.sec);render(a.sec);window.scrollTo({top:0})}
-if(!files.length)return finish();
-files.forEach(function(file){var r=new FileReader();
- r.onload=function(){imgs.push(r.result);if(++done===files.length)finish()};
- r.onerror=function(){if(++done===files.length)finish()};r.readAsDataURL(file)})}}
+ msg.className="";
+ if(j.situacion==="pendiente"){
+  msg.textContent="Anuncio recibido. Lo revisamos y se publica en cuanto lo aprobemos. Puedes seguirlo en Mi cuenta.";
+  show("acc")}
+ else{msg.textContent="Anuncio publicado.";show(sec);render(sec)}
+ window.scrollTo({top:0,behavior:"smooth"})})
+.catch(function(){btn.disabled=false;btn.textContent=antes;
+ msg.className="warn";msg.textContent="No hubo conexión con el servidor. Inténtalo otra vez."})}}
 
 // ---- cuenta ----
-var pts=25,me=null;
-function today(){return new Date().toDateString()}
+var me=null;
 function drawMine(){
-var m=$("mine");m.textContent="";if(!me)return;
-var h=el("div");h.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap";
-var out=el("button","Salir");out.className="btn btn-o";
-out.onclick=function(){me=null;$("reflink").value="https://pregonhabana.com/?r=invitado";drawMine()};
-h.append(el("h3","Anuncios de "+me),out);m.append(h);
-var own=ads.filter(function(a){return a.owner===me});
-if(!own.length)m.append(el("p","Aún no tienes anuncios. Publica uno con la sesión iniciada."));
-own.forEach(function(a){
-if(a.day!==today()){a.day=today();a.used=0}
+var m=$("mine");m.textContent="";
+var lista=mios();
+if(me){var h=el("div");h.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap";
+ var out=el("button","Salir");out.className="btn btn-o";
+ out.onclick=function(){me=null;$("reflink").value="https://pregonhabana.com/?r=invitado";drawMine()};
+ h.append(el("h3","Hola, "+me),out);m.append(h)}
+if(!lista.length){m.append(el("p","Aún no has publicado nada desde este teléfono u ordenador. Los anuncios que publiques aparecerán aquí para renovarlos."));return}
+m.append(el("h3","Tus anuncios ("+lista.length+")"));
+lista.forEach(function(a){
 var d=el("div");d.className="mine";
-var rn=el("button","Renovar ("+(3-a.used)+" hoy)");rn.className="btn btn-p";rn.disabled=a.used>=3;
-rn.onclick=function(){if(a.day!==today()){a.day=today();a.used=0}
- if(a.used<3){a.used++;ads.splice(ads.indexOf(a),1);ads.unshift(a);render(a.sec)}drawMine()};
-var x=el("button","Eliminar");x.className="btn btn-o";
-x.onclick=function(){ads.splice(ads.indexOf(a),1);render(a.sec);drawMine()};
-var row=el("div");row.style.cssText="display:flex;gap:8px;flex-wrap:wrap";row.append(rn,x);
-d.append(el("strong",a.t),el("small",a.cat+" · "+a.prov),row);m.append(d)})}
+var est=a.situacion==="pendiente"?"En revisión":"Publicado";
+var rn=el("button","Renovar");rn.className="btn btn-p";
+rn.onclick=function(){rn.disabled=true;rn.textContent="Renovando...";
+ var fd=new FormData();fd.append("id",a.id);fd.append("token",a.token);
+ enviar("renovar",fd).then(function(j){
+  if(j&&j.ok){rn.textContent="Renovado · quedan "+j.restantes+" hoy";render(a.sec)}
+  else{rn.textContent=(j&&j.error)||"No se pudo renovar"}})
+ .catch(function(){rn.textContent="Sin conexión";rn.disabled=false})};
+var row=el("div");row.style.cssText="display:flex;gap:8px;flex-wrap:wrap";row.append(rn);
+d.append(el("strong",a.t),el("small",a.cat+" · "+a.prov+" · "+est),row);m.append(d)})}
+
 $("login").onsubmit=function(e){e.preventDefault();
 me=$("user").value.trim()||null;$("user").value="";
 if(me)$("reflink").value="https://pregonhabana.com/?r="+encodeURIComponent(me.toLowerCase().replace(/\s+/g,"-"));
