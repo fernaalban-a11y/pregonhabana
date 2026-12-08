@@ -1,0 +1,161 @@
+<!doctype html><html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Moderación · Pregón Habana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf6ec;--ink:#14302e;--ink2:#5b6f6c;--teal:#0d5c57;--amber:#f0a500;--wine:#8c1f36;--line:#e2dccb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Outfit,system-ui,sans-serif}
+header{background:var(--teal);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font:700 20px/1.2 Fraunces,Georgia,serif;margin:0}
+header small{color:#bfe0dc}
+.wrap{max-width:1000px;margin:0 auto;padding:22px 20px 70px}
+h2{font:700 22px/1.3 Fraunces,Georgia,serif;margin:30px 0 4px}
+h2 .n{font:600 13px Outfit,sans-serif;background:var(--amber);color:#2a1c00;border-radius:999px;padding:2px 9px;vertical-align:3px;margin-left:8px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+label{display:block;font-weight:500;font-size:14px;margin-bottom:5px}
+input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fffdf7}
+.btn{border:0;border-radius:999px;padding:10px 16px;font:600 15px Outfit,sans-serif;cursor:pointer;text-decoration:none;display:inline-block}
+.btn-p{background:var(--teal);color:#fff}.btn-a{background:var(--amber);color:#2a1c00}
+.btn-o{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn-x{background:var(--wine);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.item{border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px;margin-top:12px}
+.item h3{margin:0 0 4px;font:600 17px/1.3 Outfit,sans-serif}
+.item .price{font:700 19px Fraunces,Georgia,serif;color:var(--teal)}
+.item p{color:var(--ink2);margin:8px 0 0;white-space:pre-wrap}
+.pill{display:inline-block;background:#f2eddc;border-radius:999px;padding:3px 10px;font-size:13px;margin:3px 5px 0 0}
+.fotos{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.fotos img{width:110px;height:110px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.vacio{color:var(--ink2);padding:6px 0}
+.aviso{background:#fff4d6;border:1px solid #f0d89a;border-radius:12px;padding:12px 14px;margin-top:14px;font-size:15px}
+.aviso.mal{background:#fdeaee;border-color:#f0b9c4}
+</style></head><body>
+<header>
+<div><h1>Moderación</h1><small id="sub">Pregón Habana</small></div>
+<div class="row" style="margin:0"><button class="btn btn-o" id="recargar">Actualizar</button><button class="btn btn-o" id="salir" hidden>Salir</button></div>
+</header>
+<div class="wrap">
+<div id="entrar" class="panel">
+<h2 style="margin-top:0">Entra con tu clave</h2>
+<p style="color:var(--ink2);margin:0 0 12px">Es la clave de moderación de config.php. Se guarda solo en esta pestaña.</p>
+<form id="flogin"><label for="clave">Clave de moderación</label>
+<input id="clave" type="password" autocomplete="current-password" required>
+<div class="row"><button class="btn btn-p">Entrar</button></div><div id="lmsg" class="vacio"></div></form>
+</div>
+<div id="todo" hidden>
+<div id="estado"></div>
+<h2>Anuncios por revisar<span class="n" id="na">0</span></h2><div id="lan"></div>
+<h2>Ofertas por contenedor<span class="n" id="nc">0</span></h2><div id="lco"></div>
+<h2>Denuncias<span class="n" id="nd">0</span></h2><div id="lde"></div>
+</div>
+</div>
+<script>
+var API="api.php";
+var $=function(i){return document.getElementById(i)},
+el=function(n,x){var e=document.createElement(n);if(x!=null)e.textContent=x;return e};
+function clave(){return sessionStorage.getItem("ph_clave")||""}
+function post(a,extra){
+var fd=new FormData();fd.append("clave",clave());
+if(extra)Object.keys(extra).forEach(function(k){fd.append(k,extra[k])});
+return fetch(API+"?a="+a,{method:"POST",body:fd}).then(function(r){return r.json()})}
+
+$("flogin").onsubmit=function(e){e.preventDefault();
+sessionStorage.setItem("ph_clave",$("clave").value);$("clave").value="";
+$("lmsg").textContent="Comprobando...";cargar()};
+$("salir").onclick=function(){sessionStorage.removeItem("ph_clave");location.reload()};
+$("recargar").onclick=function(){cargar()};
+
+function meta(o){
+var d=el("div");
+[o.estado,o.subcategoria||o.categoria,
+ (o.provincia||"")+(o.municipio?" · "+o.municipio:""),
+ "Recibido: "+String(o.creado||"").replace("T"," ").slice(0,16),
+ o.usuario?"Usuario: "+o.usuario:""]
+.forEach(function(t){if(!t)return;var s=el("span",t);s.className="pill";d.append(s)});
+return d}
+
+function acciones(tipo,id,recar){
+var r=el("div");r.className="row";
+function mandar(accion,motivo){
+ Array.prototype.forEach.call(r.querySelectorAll("button"),function(b){b.disabled=true});
+ post("moderar",{id:id,tipo:tipo,accion:accion,motivo:motivo||""}).then(function(j){
+  if(j&&j.ok)return recar();
+  r.append(el("span",(j&&j.error)||"No se pudo guardar"));
+  Array.prototype.forEach.call(r.querySelectorAll("button"),function(b){b.disabled=false})})}
+var ok=el("button","Aprobar");ok.className="btn btn-p";ok.onclick=function(){mandar("aprobado")};
+var no=el("button","Rechazar");no.className="btn btn-x";
+no.onclick=function(){var m=prompt("Motivo del rechazo (opcional):","");if(m===null)return;mandar("rechazado",m)};
+r.append(ok,no);return r}
+
+function pintarAnuncio(o,recar){
+var d=el("div");d.className="item";
+d.append(el("h3",o.titulo));
+var p=el("div",(+o.precio).toLocaleString("es-ES")+" USD");p.className="price";d.append(p);
+d.append(meta(o),el("p",o.descripcion));
+var fotos=[];try{fotos=o.fotos?JSON.parse(o.fotos):[]}catch(e){fotos=[]}
+if(fotos.length){var g=el("div");g.className="fotos";
+ fotos.forEach(function(src){var i=el("img");i.src=src;i.alt="";i.loading="lazy";g.append(i)});d.append(g)}
+var c=el("div");c.className="row";
+if(o.whatsapp){var w=el("a","WhatsApp "+o.whatsapp);w.className="btn btn-o";
+ w.href="https://wa.me/"+String(o.whatsapp).replace(/[^0-9]/g,"");w.target="_blank";w.rel="noopener";c.append(w)}
+d.append(c,acciones("anuncio",o.id,recar));return d}
+
+function pintarCont(o,recar){
+var d=el("div");d.className="item";
+d.append(el("h3",o.producto));
+var p=el("div",o.precio_unidad);p.className="price";d.append(p);
+var m=el("div");
+["Cantidad: "+o.cantidad,"Contenedor: "+o.contenedor,"Puertos: "+o.puertos,
+ "Total: "+o.total+" USD","Contacto: "+o.contacto]
+.forEach(function(t){var s=el("span",t);s.className="pill";m.append(s)});
+d.append(m,acciones("contenedor",o.id,recar));return d}
+
+function pintarDen(o,recar){
+var d=el("div");d.className="item";
+d.append(el("h3","Anuncio "+o.anuncio_id+(o.titulo?": "+o.titulo:" (ya no existe)")));
+d.append(el("p",o.motivo||"Sin motivo indicado"));
+var r=el("div");r.className="row";
+var q=el("button","Retirar el anuncio");q.className="btn btn-x";
+q.onclick=function(){q.disabled=true;
+ post("moderar",{id:o.anuncio_id,tipo:"anuncio",accion:"retirado",motivo:"Retirado por denuncia"})
+ .then(function(){return post("resolver-denuncia",{id:o.id})}).then(recar)};
+var k=el("button","Dejarlo publicado");k.className="btn btn-o";
+k.onclick=function(){k.disabled=true;post("resolver-denuncia",{id:o.id}).then(recar)};
+r.append(q,k);d.append(r);return d}
+
+function vaciar(cont,texto){var p=el("p",texto);p.className="vacio";cont.append(p)}
+
+function salirSesion(msg){
+sessionStorage.removeItem("ph_clave");
+$("lmsg").textContent=msg;$("entrar").hidden=false;$("todo").hidden=true;$("salir").hidden=true}
+
+function cargar(){
+if(!clave()){$("entrar").hidden=false;$("todo").hidden=true;$("salir").hidden=true;return}
+return post("pendientes").then(function(j){
+ if(!j||!j.ok){
+  return salirSesion(j&&j.error==="No autorizado"?"Esa clave no es la correcta.":((j&&j.error)||"No se pudo cargar."))}
+ $("lmsg").textContent="";$("entrar").hidden=true;$("todo").hidden=false;$("salir").hidden=false;
+ var an=j.anuncios||[],co=j.contenedores||[],de=j.denuncias||[];
+ $("na").textContent=an.length;$("nc").textContent=co.length;$("nd").textContent=de.length;
+ var la=$("lan"),lc=$("lco"),ld=$("lde");
+ la.textContent="";lc.textContent="";ld.textContent="";
+ if(!an.length)vaciar(la,"Nada por revisar.");
+ an.forEach(function(o){la.append(pintarAnuncio(o,cargar))});
+ if(!co.length)vaciar(lc,"Nada por revisar.");
+ co.forEach(function(o){lc.append(pintarCont(o,cargar))});
+ if(!de.length)vaciar(ld,"Ninguna denuncia pendiente.");
+ de.forEach(function(o){ld.append(pintarDen(o,cargar))});
+ return fetch(API+"?a=estado").then(function(r){return r.json()}).then(function(s){
+  var e=$("estado");e.textContent="";
+  if(!s||!s.ok)return;
+  $("sub").textContent=s.tablas.anuncios+" anuncios · "+s.tablas.contenedores+" ofertas · "+s.tablas.denuncias+" denuncias";
+  if(!s.moderacion_previa){
+   var w=el("div","La moderación previa está apagada: los anuncios se publican al instante sin pasar por aquí. Para revisarlos antes, pon MODERACION_PREVIA en true dentro de config.php.");
+   w.className="aviso mal";e.append(w)}}).catch(function(){})})
+.catch(function(){$("lmsg").textContent="Sin conexión con el servidor."})}
+cargar();
+</script></body></html>
