@@ -15,6 +15,19 @@ function config_incompleta(): array {
   return $f;
 }
 
+// Si quedo el texto de ejemplo, el sitio no arranca: una clave de ejemplo
+// publicada en el repositorio dejaria la moderacion abierta a cualquiera.
+$ph_ejemplo = [];
+foreach (['DB_NAME','DB_USER','DB_PASS','ADMIN_CLAVE'] as $c) {
+  if (defined($c) && strpos((string)constant($c), 'PON_AQUI') !== false) $ph_ejemplo[] = $c;
+}
+if ($ph_ejemplo) {
+  http_response_code(503);
+  exit(json_encode(['ok'=>false,'paso'=>'config',
+    'error'=>'En config.php sigue el texto de ejemplo en: '.implode(', ', $ph_ejemplo).'. Pon los valores reales.'],
+    JSON_UNESCAPED_UNICODE));
+}
+
 function db(): PDO {
   static $pdo = null;
   if ($pdo) return $pdo;
