@@ -41,7 +41,23 @@ a.innerHTML=clip(o,i)+'<div class="pad"><span class="pill hot">Oferta '+o.ref+' 
 '<dl class="specs"><dt>Cantidad</dt><dd>'+o.q+' '+o.um+'</dd><dt>Mercancía</dt><dd>'+o.merc+' USD</dd>'+ex+
 '<dt>Contenedor</dt><dd>'+o.box+'</dd><dt>Embarque</dt><dd>'+o.port+'</dd><dt>Naviera</dt><dd>'+o.nav+'</dd><dt>Partida</dt><dd>'+o.hs+'</dd></dl>'+
 '<div class="total"><span>Total '+o.inc+' Mariel</span><b>'+o.tot+' USD</b></div>'+
-'<div class="row"><a class="btn btn-p" href="mailto:info@yuplen.com?subject='+encodeURIComponent("Oferta YUP-OF-2026-"+o.ref+" - "+o.n)+'">Pedir proforma</a>'+
-'<a class="btn btn-o" target="_blank" rel="noopener" href="https://wa.me/34695822909?text='+encodeURIComponent("Hola, me interesa la oferta YUP-OF-2026-"+o.ref)+'">WhatsApp</a></div></div>';
+'<div class="row"><a class="btn btn-p" href="mailto:info@pregonhabana.com?subject='+encodeURIComponent("Oferta YUP-OF-2026-"+o.ref+" - "+o.n)+'">Pedir proforma</a>'+
+'<a class="btn btn-o" target="_blank" rel="noopener" href="https://wa.me/34746095274?text='+encodeURIComponent("Hola, me interesa la oferta YUP-OF-2026-"+o.ref)+'">WhatsApp</a></div></div>';
 $("offers").append(a)});
+var pv=$("pv");
+if(pv){pv.onclick=function(){var p=document.body.classList.toggle("pausa");
+pv.textContent=p?"▶ Reanudar los clips":"⏸ Pausar los clips";pv.setAttribute("aria-pressed",p)};
+if(matchMedia("(prefers-reduced-motion:reduce)").matches){document.body.classList.add("pausa");
+pv.textContent="▶ Reanudar los clips";pv.setAttribute("aria-pressed","true")}}
+var fc=$("fc");
+if(fc)fc.onsubmit=function(e){e.preventDefault();var f=e.target;
+var a=document.createElement("article");a.className="offer";
+a.innerHTML='<div class="pad"><span class="pill hot">Oferta de un tercero · pendiente de revisión</span>'+
+'<h3>'+f.t.value+'</h3><div class="unit">'+f.p.value+'</div>'+
+'<dl class="specs"><dt>Cantidad</dt><dd>'+f.q.value+'</dd><dt>Contenedor</dt><dd>'+f.box.value+'</dd>'+
+'<dt>Puertos</dt><dd>'+f.port.value+'</dd><dt>Contacto</dt><dd>'+f.w.value+'</dd></dl>'+
+'<div class="total"><span>Total puesto en puerto</span><b>'+f.tot.value+' USD</b></div></div>';
+$("offers").prepend(a);
+$("cmsg").textContent="Enviada. En el sitio real quedaría pendiente de revisión antes de publicarse.";
+f.reset();if(window.phReveal)window.phReveal()};
 })();
