@@ -121,6 +121,22 @@ function crear_tablas(): void {
     INDEX (anuncio_id), INDEX (resuelta)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
+  $p->exec("CREATE TABLE IF NOT EXISTS pagos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    concepto VARCHAR(20) NOT NULL,
+    anuncio_id INT DEFAULT NULL,
+    importe DECIMAL(10,2) NOT NULL DEFAULT 0,
+    moneda VARCHAR(5) NOT NULL DEFAULT 'USD',
+    pasarela VARCHAR(20) NOT NULL DEFAULT 'paypal',
+    referencia VARCHAR(64) NOT NULL,
+    pagador VARCHAR(120) DEFAULT '',
+    situacion VARCHAR(16) NOT NULL DEFAULT 'pendiente',
+    ip VARCHAR(45) DEFAULT '',
+    creado DATETIME NOT NULL,
+    UNIQUE KEY (referencia),
+    INDEX (anuncio_id), INDEX (situacion)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
   $p->exec("CREATE TABLE IF NOT EXISTS usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
     usuario VARCHAR(40) NOT NULL UNIQUE,
@@ -130,4 +146,31 @@ function crear_tablas(): void {
     verificado TINYINT NOT NULL DEFAULT 0,
     creado DATETIME NOT NULL
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+  columnas_que_faltan($p);
+}
+
+// Anade columnas nuevas a tablas que ya existen, sin tocar lo que hay.
+function columnas_que_faltan(PDO $p): void {
+  $nuevas = [
+    'contenedores' => [
+      'ref'      => "VARCHAR(10) DEFAULT ''",
+      'detalles' => "TEXT",
+      'orden'    => "INT NOT NULL DEFAULT 0",
+    ],
+    'anuncios' => [
+      'orden' => "INT NOT NULL DEFAULT 0",
+    ],
+  ];
+  foreach ($nuevas as $tabla => $cols) {
+    $st = $p->prepare("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+                       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?");
+    $st->execute([$tabla]);
+    $hay = array_column($st->fetchAll(), 'COLUMN_NAME');
+    foreach ($cols as $nombre => $tipo) {
+      if (!in_array($nombre, $hay, true)) {
+        $p->exec("ALTER TABLE `$tabla` ADD COLUMN `$nombre` $tipo");
+      }
+    }
+  }
 }
