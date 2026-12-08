@@ -1,32 +1,34 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pregón Habana — Anuncios clasificados de Cuba</title>
+<meta name="description" content="Anuncios clasificados gratis en Cuba: compraventa, energía solar y venta por contenedores. Publica sin registrarte.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="secciones.css">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 </head><body>
 <header class="top"><div class="wrap navbar">
-<a class="brand" href="#" data-v="ads">
+<a class="brand" href="#" data-v="cla">
 <svg width="42" height="42" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#0d5c57"/><path d="M28 42h12l26-16v48L40 58H28z" fill="#faf6ec"/><path d="M74 38q10 12 0 24" fill="none" stroke="#f0a500" stroke-width="5" stroke-linecap="round"/><path d="M36 60l6 18h9l-5-18z" fill="#faf6ec"/></svg>
 <span><b>Pregón Habana</b><span>Anúncialo y que se entere el barrio</span></span></a>
 <nav class="tabs" aria-label="Secciones">
-<button data-v="ads" aria-current="page">Anuncios</button>
-<button data-v="shop">Tienda</button>
+<button data-v="cla" aria-current="page">Clasificados</button>
+<button data-v="sol">Energía solar</button>
 <button data-v="cont">Contenedores</button>
 <button data-v="acc">Mi cuenta</button>
 <button data-v="rules">Normas</button>
 <button data-v="pub" class="hi">Publicar gratis</button>
 </nav></div></header>
 <main>
-<section id="ads">
+
+<section id="cla">
 <div class="hero"><div class="wrap">
 <div>
-<div class="eyebrow" style="color:#ffd68a">Clasificados de Cuba · publicar es gratis</div>
+<div class="eyebrow" style="color:#ffd68a">Clasificados de toda Cuba · publicar es gratis</div>
 <h1>Lo que buscas está <em>a una llamada</em> de distancia.</h1>
-<p class="l">Compra, vende y anuncia en La Habana sin pagar nada. Y si traes gente nueva al sitio, tus anuncios suben más alto.</p>
+<p class="l">Compra y vende en las 15 provincias y el municipio especial. Sin registro, sin comisión y sin pagar por publicar.</p>
 <form class="searchbar" id="sf" role="search"><input id="q" placeholder="¿Qué estás buscando?" aria-label="Buscar anuncios"><button class="btn btn-a" type="submit">Buscar</button></form>
-<div class="quick" id="qk"></div>
-<div class="mini"><div><b id="mc">0</b><span>anuncios publicados</span></div><div><b>0 $</b><span>cuesta publicar</span></div><div><b>3×</b><span>renovaciones al día</span></div></div>
+<div class="mini"><div><b id="ccla">0</b><span>anuncios publicados</span></div><div><b>0 $</b><span>cuesta publicar</span></div><div><b>3</b><span>fotos por anuncio</span></div></div>
 </div>
 <div class="art"><svg viewBox="0 0 420 330" role="img" aria-label="Ilustración de casas de La Habana con un pregonero">
 <defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a500" stop-opacity=".35"/><stop offset="1" stop-color="#f0a500" stop-opacity="0"/></linearGradient></defs>
@@ -40,72 +42,102 @@
 </svg></div>
 </div></div>
 <div class="wrap sec">
-<div class="prio rv"><h3><span class="star">★</span> Espacio prioritario</h3>
+<div class="shead"><div><div class="eyebrow">Categorías</div><h2>Busca por lo que necesitas</h2></div></div>
+<div id="catgrid" class="catgrid"></div>
+<div class="prio"><h3><span class="star">★</span> Espacio prioritario</h3>
 <div class="grid g3"><div class="ad box">ANUNCIO<br>PRIORITARIO 1</div><div class="ad box">ANUNCIO<br>PRIORITARIO 2</div><div class="ad box">ANUNCIO<br>PRIORITARIO 3</div></div></div>
-<div class="filters"><input id="q2" placeholder="Buscar anuncios" aria-label="Buscar"><select id="fc" aria-label="Categoría"></select><select id="fm" aria-label="Municipio"></select></div>
+<form class="filters" id="fcla" onsubmit="return false">
+<input data-k="q" placeholder="Buscar en clasificados" aria-label="Buscar">
+<select data-k="cat" aria-label="Categoría"></select>
+<span><select data-k="sub" aria-label="Subcategoría"></select></span>
+<select data-k="prov" aria-label="Provincia"></select>
+<select data-k="mun" aria-label="Municipio"></select>
+<select data-k="cond" aria-label="Estado"></select>
+</form>
 <div class="ad wide">ANUNCIO · banner 728×90</div>
 <div id="list" class="grid g3"></div>
 </div></section>
-<section id="shop" hidden><div class="wrap sec">
-<div class="shop-hero rv">
-<div><div class="eyebrow">Tienda · Solaria Caribe</div>
-<h2>Que el apagón no te apague la casa</h2>
-<p>Kits solares todo en uno con batería, paneles bifaciales y la instalación incluida si la necesitas. Entrega e instalación en La Habana. Rebaja de fin de año en todos los equipos.</p>
+
+<section id="sol" hidden><div class="wrap sec">
+<div class="sun-hero rv">
+<div><div class="eyebrow">Sección especial</div>
+<h2>Energía solar para que el apagón no te apague la casa</h2>
+<p>Kits, paneles, baterías e instaladores, todo en un mismo sitio. Puedes comparar ofertas de cualquier vendedor o comprar directamente en nuestra tienda.</p>
 <div class="row" style="display:flex;gap:9px;margin-top:16px;flex-wrap:wrap;position:relative">
-<a class="btn btn-a" href="https://wa.me/34747004055?text=Hola,%20quiero%20informaci%C3%B3n%20de%20los%20kits%20solares" target="_blank" rel="noopener">WhatsApp +34 747 004 055</a>
-<button class="btn btn-o" data-go="solaria">Ver cómo funciona</button></div></div>
+<a class="btn btn-a" id="tienda" href="https://www.yuplen.com" target="_blank" rel="noopener">Ir a la tienda →</a>
+<a class="btn btn-o" href="https://wa.me/34746095274?text=Hola,%20quiero%20informaci%C3%B3n%20sobre%20energ%C3%ADa%20solar" target="_blank" rel="noopener">WhatsApp +34 746 09 52 74</a></div></div>
 <div><svg viewBox="0 0 300 200" role="img" aria-label="Casa con paneles solares"><circle cx="246" cy="48" r="30" fill="#f0a500"/><path d="M40 100L140 36l100 64z" fill="#f0a500" opacity=".9"/><rect x="52" y="100" width="176" height="80" fill="#f6edd9"/><g transform="translate(84 58) skewX(-26)"><rect width="96" height="38" rx="2" fill="#123a5c"/><g stroke="#4e9ccb" stroke-width=".8" opacity=".8"><path d="M24 0v38M48 0v38M72 0v38M0 19h96"/></g></g><g fill="#f0a500"><rect x="74" y="124" width="34" height="28" rx="2"/><rect x="172" y="124" width="34" height="28" rx="2"/></g><rect x="126" y="136" width="30" height="44" rx="2" fill="#0d5c57"/></svg></div>
 </div>
-<div class="note rv">Rebaja de fin de año de Solaria Caribe. No se paga en la web: se acuerda por WhatsApp o por correo.</div>
-<div class="grid g3" style="margin-top:18px" id="prods"></div>
-<div class="ad wide">ANUNCIO · banner en tienda</div>
+<div class="note rv">Precios de fin de año. Los anuncios marcados como destacados son de nuestra tienda; el resto los publica quien quiera, gratis.</div>
+<form class="filters" id="fsol" onsubmit="return false">
+<input data-k="q" placeholder="Buscar en energía solar" aria-label="Buscar">
+<select data-k="cat" aria-label="Tipo"></select>
+<span hidden><select data-k="sub"></select></span>
+<select data-k="prov" aria-label="Provincia"></select>
+<select data-k="mun" aria-label="Municipio"></select>
+<select data-k="cond" aria-label="Estado"></select>
+</form>
+<div class="ad wide">ANUNCIO · banner en energía solar</div>
+<div id="slist" class="grid g3"></div>
 <div class="crosslink rv">
-<div><div class="eyebrow" style="color:#ffd68a">Antes de decidir</div><h3>¿Cuántos paneles necesita tu casa?</h3><p>Abre la web de Solaria Caribe: cómo funciona el sistema, cuánto aguanta sin corriente y qué se instala en tu tejado.</p></div>
-<a class="btn btn-a" id="solaria" href="https://claude.ai/artifact/M8WGYsBcLjm5dWbSWKyUif" target="_blank" rel="noopener">Ir a Solaria Caribe →</a>
+<div><div class="eyebrow" style="color:#ffd68a">¿Vendes equipos solares?</div><h3>Publica aquí gratis</h3><p>Esta sección es para todos: instaladores, importadores y particulares. Publicar no cuesta nada y aparecer destacado cuesta 1 USD.</p></div>
+<button class="btn btn-a" data-v="pub">Publicar mi anuncio</button>
 </div>
-<div class="shead" style="margin-top:38px"><div><div class="eyebrow">Vitrina</div><h2>Flyers destacados</h2><p>Anuncios con imagen grande, publicados con puntos o directamente por el administrador.</p></div></div>
-<div class="vitrine" id="flyers"></div>
-<div class="panel rv"><h3>Poner tu flyer en la vitrina</h3><p class="bal" id="bal"></p>
-<form id="ff"><input name="t" required maxlength="60" placeholder="Nombre del producto" aria-label="Nombre del producto">
-<input name="c" required pattern="\+?[0-9 ]{8,15}" placeholder="WhatsApp de contacto" aria-label="WhatsApp de contacto">
-<div><label for="fimg">Imagen del flyer</label><input id="fimg" name="img" type="file" accept="image/*" required></div>
-<select name="plan" aria-label="Forma de publicación"><option value="10">10 puntos · 24 horas</option><option value="25">25 puntos · 3 días</option><option value="50">50 puntos · posición prioritaria 24 horas</option><option value="p1">Pagar 1 USD · destacado 24 h (precio de lanzamiento)</option>
-<option value="p3">Pagar 3 USD · espacio publicitario prioritario 24 h</option>
-<option value="adm" class="adm" hidden disabled>Administrador · publicación directa</option></select>
-<button class="btn btn-p">Enviar flyer</button><div id="fmsg" role="status"></div></form>
-<p style="margin-top:12px"><label style="display:flex;gap:8px;align-items:center;font-size:14.5px"><input type="checkbox" id="isadm" style="width:auto"> Ver como administrador (simulación)</label></p>
-<div id="queue"></div></div>
 </div></section>
+
 <section id="cont" hidden><div class="wrap sec">
-<div class="cont-hero rv"><div class="eyebrow">Venta por contenedores · Yuplen S.A.</div>
-<h2>Contenedores completos puestos en Mariel</h2>
-<p>Ofertas en firme para importadores y mipymes cubanas. Precio cerrado hasta el puerto, pago 100 % en el exterior y entrega inmediata sujeta a espacio en buque.</p>
-<div class="vwrap"><button id="pv" aria-pressed="false">⏸ Pausar los clips</button><span style="color:#b8cfdd;font-size:14px">7 ofertas vigentes · emitidas el 04/12/2026</span></div></div>
-<div class="warn rv">Validez de 7 días naturales desde el 04/12/2026, es decir hasta el <b>11 de diciembre de 2026</b>. Pasada esa fecha hay que pedir precios nuevos. Los importes no incluyen despacho de aduana ni transporte dentro de Cuba.</div>
+<div class="cont-hero rv"><div class="eyebrow">Mayoristas e importadores</div>
+<h2>Venta por contenedores</h2>
+<p>Ofertas en firme puestas en puerto cubano, para importadores y mipymes. Publica la tuya gratis o consulta las nuestras.</p>
+<div class="vwrap"><button id="pv" aria-pressed="false">⏸ Pausar los clips</button>
+<a class="btn btn-a" href="https://www.yuplen.com" target="_blank" rel="noopener" style="padding:8px 16px;font-size:14px">Ir a la tienda</a>
+<span style="color:#b8cfdd;font-size:14px">Contacto: +34 746 09 52 74</span></div></div>
+<div class="warn rv">Las ofertas de abajo tienen validez de 7 días naturales desde el 04/12/2026, es decir hasta el <b>11 de diciembre de 2026</b>. Pasada esa fecha hay que pedir precios nuevos. Los importes no incluyen despacho de aduana ni transporte dentro de Cuba.</div>
 <div class="grid g3" id="offers" style="margin-top:20px"></div>
 <div class="ad wide">ANUNCIO · banner en contenedores</div>
-<div class="panel rv"><h3>¿Necesitas otro producto en contenedor?</h3><p style="color:var(--ink2)">Dinos qué buscas, en qué cantidad y a qué puerto, y preparamos una oferta con el mismo formato.</p>
-<div class="row" style="display:flex;gap:9px;margin-top:14px;flex-wrap:wrap"><a class="btn btn-p" href="mailto:info@yuplen.com?subject=Solicitud%20de%20oferta%20por%20contenedor">info@yuplen.com</a><a class="btn btn-o" href="https://wa.me/34695822909" target="_blank" rel="noopener">WhatsApp +34 695 822 909</a></div>
-<p style="margin-top:14px;font-size:13.5px;color:var(--ink2)">YUPLEN, S.A. · RUC 155777033-2-2025 DV 24 · Colón, República de Panamá</p></div>
+<div class="panel rv"><h3>Publica tu oferta por contenedor</h3>
+<p style="color:var(--ink2)">Gratis para cualquier proveedor o importador. Revisamos cada oferta antes de publicarla.</p>
+<form id="fc">
+<div><label for="ct">Producto</label><input id="ct" name="t" required maxlength="80" placeholder="Ej.: Aceite de girasol 1 L"></div>
+<div><label for="cq">Cantidad y unidad</label><input id="cq" name="q" required placeholder="Ej.: 1.500 cajas de 12 unidades"></div>
+<div><label for="cp">Precio por unidad (USD)</label><input id="cp" name="p" required placeholder="Ej.: 23.70 USD / caja"></div>
+<div><label for="cto">Total puesto en puerto (USD)</label><input id="cto" name="tot" required placeholder="Ej.: 47,649.10"></div>
+<div><label for="cport">Puerto de embarque y destino</label><input id="cport" name="port" required placeholder="Ej.: Houston, TX → Mariel"></div>
+<div><label for="cbox">Tipo de contenedor</label><select id="cbox" name="box"><option>40 pies refrigerado</option><option>40 pies</option><option>20 pies refrigerado</option><option>20 pies</option></select></div>
+<div><label for="cw">WhatsApp o correo de contacto</label><input id="cw" name="w" required placeholder="+53 5xxxxxxx o correo"></div>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" required style="width:auto"> Confirmo que la oferta es real y está vigente</label>
+<button class="btn btn-a">Enviar oferta</button><div id="cmsg" role="status"></div></form></div>
+<div class="panel rv"><h3>¿Buscas un producto concreto?</h3><p style="color:var(--ink2)">Dinos qué necesitas, en qué cantidad y a qué puerto, y te preparamos una oferta con el mismo formato.</p>
+<div class="row" style="display:flex;gap:9px;margin-top:14px;flex-wrap:wrap"><a class="btn btn-p" href="mailto:info@pregonhabana.com?subject=Solicitud%20de%20oferta%20por%20contenedor">info@pregonhabana.com</a><a class="btn btn-o" href="https://wa.me/34746095274" target="_blank" rel="noopener">WhatsApp +34 746 09 52 74</a></div></div>
 </div></section>
+
 <section id="pub" hidden><div class="wrap sec">
 <div class="shead"><div><div class="eyebrow">Publicar es gratis</div><h2>Pon tu anuncio en dos minutos</h2><p>No hace falta cuenta. Si creas una, podrás editar, renovar y seguir tus anuncios.</p></div></div>
 <div class="grid g2">
 <div class="panel" style="margin-top:0"><form id="f">
 <div><label for="pt">Título</label><input id="pt" name="t" required maxlength="80" placeholder="Ej.: Refrigerador Haier como nuevo"></div>
-<div><label for="pc">Categoría</label><select id="pc" name="c"></select></div>
-<div><label for="pm">Municipio</label><select id="pm" name="m"></select></div>
-<div><label for="pp">Precio (USD)</label><input id="pp" name="p" type="number" min="0" step="0.01" required></div>
+<div><label for="pcat">Categoría</label><select id="pcat" name="cat" required></select></div>
+<div><label for="psub">Subcategoría</label><select id="psub" name="sub"></select></div>
+<div class="two">
+<div><label for="pprov">Provincia</label><select id="pprov" name="prov" required></select></div>
+<div><label for="pmun">Municipio</label><select id="pmun" name="mun"></select></div></div>
+<div class="two">
+<div><label for="pcond">Estado</label><select id="pcond" name="cond"><option>Nuevo</option><option>Usado</option></select></div>
+<div><label for="pp">Precio (USD)</label><input id="pp" name="p" type="number" min="0" step="0.01" required></div></div>
 <div><label for="pd">Descripción</label><textarea id="pd" name="d" rows="4" required placeholder="Estado, detalles, qué incluye..."></textarea></div>
 <div><label for="pw">WhatsApp</label><input id="pw" name="w" type="tel" required pattern="\+?[0-9 ]{8,15}" placeholder="+53 5xxxxxxx"></div>
-<div><label for="pi">Foto (opcional)</label><input id="pi" name="img" type="file" accept="image/*"></div>
+<div><label for="pimg">Fotos (hasta 3)</label><input id="pimg" name="img" type="file" accept="image/*" multiple><small id="pimgmsg"></small></div>
 <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" required style="width:auto"> Acepto las normas de publicación</label>
 <button class="btn btn-a">Publicar anuncio</button><div id="msg" role="status"></div></form></div>
 <div><div class="panel" style="margin-top:0"><h3>Para que se venda rápido</h3>
 <ul style="padding-left:18px;color:var(--ink2);line-height:1.8;margin-top:8px">
-<li>Pon una foto propia y bien iluminada.</li><li>Di el precio desde el principio.</li><li>Explica el estado real del producto.</li><li>Responde rápido por WhatsApp.</li></ul></div>
+<li>Sube las tres fotos: los anuncios con fotos se ven mucho más.</li><li>Di el precio desde el principio.</li><li>Marca bien si es nuevo o usado.</li><li>Responde rápido por WhatsApp.</li></ul></div>
+<div class="panel"><h3>Destacar tu anuncio</h3>
+<div class="ladder dark"><div><span>Destacado 24 horas</span><b>1 USD</b></div><div><span>Espacio prioritario 24 horas</span><b>3 USD</b></div></div>
+<p style="font-size:14px;color:var(--ink2);margin-top:10px">Precio de lanzamiento. También puedes conseguirlo con los puntos del programa Corre la voz.</p></div>
 <div class="ad box" style="margin-top:16px">ANUNCIO · rectángulo 336×280</div></div>
 </div></div></section>
+
 <section id="acc" hidden><div class="wrap sec">
 <div class="shead"><div><div class="eyebrow">Mi cuenta</div><h2>Administra y renueva tus anuncios</h2><p>Simulación sin contraseña: escribe un nombre de usuario para entrar.</p></div></div>
 <div class="grid g2">
@@ -120,14 +152,17 @@
 <div><span>Se registra y verifica su contacto</span><b>5 puntos</b></div>
 <div><span>Publica su primer anuncio aprobado</span><b>10 puntos</b></div>
 </div>
-<div class="ladder" style="margin-top:14px"><div><span>Destacar un anuncio 24 h</span><b>10 puntos o 1 USD</b></div><div><span>Espacio publicitario prioritario 24 h</span><b>50 puntos o 3 USD</b></div></div>
+<div class="ladder" style="margin-top:14px"><div><span>Destacar un anuncio 24 h</span><b>10 puntos o 1 USD</b></div><div><span>Espacio prioritario 24 h</span><b>50 puntos o 3 USD</b></div></div>
 <p style="font-size:13.5px;color:#a9c6c0;margin-top:12px">Precio de lanzamiento. Máximo 10 puntos al día por visitas y 100 al mes. Los puntos quedan 48 horas en revisión y caducan a los 90 días: no se compran ni se cambian por dinero, solo se canjean por espacio.</p></div>
 </div></div></section>
+
 <section id="rules" hidden><div class="wrap sec">
 <div class="shead"><div><div class="eyebrow">Normas</div><h2>Reglas de publicación</h2><p>Para que esto siga siendo un sitio donde da gusto buscar.</p></div></div>
 <table class="rules"><tr><th>Sí se puede</th><td>Artículos y servicios legales, con fotos propias y precio claro.</td></tr>
 <tr><th>No se puede</th><td>Armas, drogas, medicamentos sin autorización, documentos oficiales, animales protegidos ni datos de otras personas.</td></tr>
 <tr><th>Un anuncio por artículo</th><td>Nada de repetir el mismo anuncio en varias categorías.</td></tr>
+<tr><th>Fotos propias</th><td>Hasta 3 por anuncio y del producto real, no descargadas de internet.</td></tr>
+<tr><th>Ofertas por contenedor</th><td>Solo ofertas reales y vigentes, con cantidad, precio y puerto. Se revisan antes de publicarse.</td></tr>
 <tr><th>Denuncias</th><td>Cualquiera puede denunciar un anuncio. Si la denuncia es fundada, se retira.</td></tr>
 <tr><th>Puntos</th><td>Inflar visitas o crear cuentas falsas anula los puntos y puede suspender la cuenta.</td></tr>
 <tr><th>Cuidado al comprar</th><td>No pagues por adelantado a desconocidos. Queda en un sitio concurrido y revisa el producto antes de pagar.</td></tr></table>
@@ -135,8 +170,8 @@
 </div></section>
 </main>
 <div class="ad" id="toast">ANUNCIO<button class="btn btn-o" style="padding:6px 12px;font-size:13px" type="button" onclick="this.parentNode.hidden=true">Cerrar ✕</button></div>
-<div id="pop" hidden role="dialog" aria-modal="true" aria-label="Publicidad"><div class="in"><button class="btn btn-o" id="close" style="margin-bottom:10px">Cerrar ✕</button><div class="ad box">ANUNCIO · pop-up</div><p id="dl" style="font-size:14px;color:var(--ink2);margin-top:10px"></p></div></div>
-<footer><div class="wrap"><div>© 2026 Pregón Habana · pregonhabana.com<br>Contacto y soporte: <a href="https://wa.me/34747004055" target="_blank" rel="noopener">+34 747 004 055</a></div>
-<div>Prototipo: los datos no se guardan y los pagos aún no están conectados</div></div></footer>
+<footer><div class="wrap"><div>© 2026 Pregón Habana · pregonhabana.com<br><a href="mailto:info@pregonhabana.com">info@pregonhabana.com</a> · <a href="https://wa.me/34746095274" target="_blank" rel="noopener">+34 746 09 52 74</a></div>
+<div>Tienda: <a href="https://www.yuplen.com" target="_blank" rel="noopener">yuplen.com</a><br>Prototipo: los datos no se guardan todavía</div></div></footer>
+<script src="datos.js"></script>
 <script src="app.js" defer></script>
 <script src="ofertas.js" defer></script></body></html>
